@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<!-- 슬라임 점프 - 모바일 & 데스크톱 반응형 에디션 -->
-<!-- v5.3 Delta-Time Edition -->
+<!-- 슬라임 점프 - 7구간 고도 & 구간별 차등 타이머(30s/20s/10s) & 모찌 슬라임 & 감성 사운드 완성판 -->
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
@@ -83,8 +82,9 @@
 
         .height-header {
             display: flex;
-            align-items: baseline;
+            align-items: center;
             gap: 9px;
+            width: 100%;
         }
 
         .stat-label {
@@ -127,6 +127,53 @@
             background: linear-gradient(180deg, #fef3c7 0%, #fcd34d 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+        }
+
+        /* BGM ON/OFF 글래스모피즘 토글 버튼 */
+        .btn-bgm {
+            pointer-events: auto;
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(56, 189, 248, 0.18);
+            border: 1.5px solid rgba(125, 211, 252, 0.55);
+            color: #e0f2fe;
+            font-family: 'Plus Jakarta Sans', 'Jua', sans-serif;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            padding: 5px 11px;
+            min-height: 30px;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(14, 165, 233, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .btn-bgm:hover {
+            background: rgba(56, 189, 248, 0.28);
+            transform: translateY(-1px);
+        }
+
+        .btn-bgm:active {
+            transform: scale(0.94);
+        }
+
+        .btn-bgm .bgm-icon {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+        }
+
+        .btn-bgm.off {
+            background: rgba(71, 85, 105, 0.36);
+            border-color: rgba(148, 163, 184, 0.42);
+            color: #94a3b8;
+            box-shadow: none;
         }
 
         .sub-stats {
@@ -261,7 +308,7 @@
             box-shadow: 0 0 10px rgba(253, 224, 71, 0.45);
         }
 
-        /* 우측 상단: 주어진 이차함수 표시 패널 */
+        /* 우측 상단: 주어진 이차함수 & 20초 타이머 표시 패널 */
         .mission-panel {
             background: var(--ui-bg);
             padding: 10px 24px 12px;
@@ -274,7 +321,8 @@
             gap: 4px;
             box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
             backdrop-filter: blur(6px);
-            min-width: 195px;
+            -webkit-backdrop-filter: blur(6px);
+            min-width: 205px;
             transition: transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.22s;
         }
 
@@ -286,6 +334,11 @@
         .mission-panel.reset-warn {
             transform: scale(1.06);
             border-color: var(--accent-red);
+        }
+
+        .mission-panel.timer-danger {
+            border-color: #fb7185;
+            box-shadow: 0 8px 24px rgba(244, 63, 94, 0.42);
         }
 
         .mission-label {
@@ -306,6 +359,66 @@
             display: flex;
             align-items: center;
             justify-content: center;
+        }
+
+        /* 300m 이상(5~7구간) 차등 시간제한(30초/20초/10초) 게이지 UI */
+        .mission-timer {
+            width: 100%;
+            margin-top: 4px;
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .mission-timer.active {
+            display: flex;
+        }
+
+        .timer-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            color: #bae6fd;
+        }
+
+        .timer-text {
+            font-variant-numeric: tabular-nums;
+            color: #fde047;
+        }
+
+        .timer-track {
+            width: 100%;
+            height: 7px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .timer-fill {
+            width: 100%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #34d399 55%, #fde047 100%);
+            transition: background 0.2s ease;
+        }
+
+        .mission-timer.urgent .timer-text {
+            color: #fda4af;
+            animation: urgentPulse 0.45s ease-in-out infinite alternate;
+        }
+
+        .mission-timer.urgent .timer-fill {
+            background: linear-gradient(90deg, #e11d48 0%, #fb7185 100%);
+        }
+
+        @keyframes urgentPulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.1); opacity: 0.78; }
         }
 
         /* 고난도 분수 이차항 계수 표기용 세로 분수 스타일 */
@@ -504,6 +617,7 @@
             height: 72px;
             background: rgba(255, 255, 255, 0.34);
             backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             border-radius: 50%;
             border: 3px solid #ffffff;
             font-size: 30px;
@@ -554,7 +668,7 @@
                 padding: 8px 11px 9px;
                 border-radius: 15px;
                 gap: 5px;
-                max-width: 47vw;
+                max-width: 50vw;
             }
             .stat-label {
                 font-size: 9px;
@@ -564,6 +678,16 @@
             }
             .height-unit {
                 font-size: 13px;
+            }
+            .btn-bgm {
+                padding: 3.5px 8px;
+                min-height: 25px;
+                font-size: 9.5px;
+                gap: 3.5px;
+            }
+            .btn-bgm .bgm-icon {
+                width: 11.5px;
+                height: 11.5px;
             }
             .sub-stats {
                 gap: 4px;
@@ -601,7 +725,7 @@
             .mission-panel {
                 padding: 7px 11px 9px;
                 min-width: 0;
-                max-width: 49vw;
+                max-width: 47vw;
                 border-radius: 14px;
                 border-width: 2.5px;
                 gap: 2px;
@@ -610,7 +734,13 @@
                 font-size: 11px;
             }
             .mission-target {
-                font-size: clamp(14px, 4.3vw, 19px);
+                font-size: clamp(14px, 4.2vw, 19px);
+            }
+            .timer-row {
+                font-size: 10px;
+            }
+            .timer-track {
+                height: 5.5px;
             }
             .tutorial {
                 bottom: calc(104px + env(safe-area-inset-bottom, 0px));
@@ -643,6 +773,11 @@
             }
             .height-number {
                 font-size: 20px;
+            }
+            .btn-bgm {
+                padding: 3px 7px;
+                min-height: 23px;
+                font-size: 9px;
             }
             .mission-panel {
                 padding: 5px 12px 6px;
@@ -682,6 +817,20 @@
                     <span class="height-hero" id="height-hero">
                         <span class="height-number" id="max-height">0</span><small class="height-unit">m</small>
                     </span>
+                    <button type="button" class="btn-bgm" id="btn-bgm" aria-pressed="true" aria-label="배경음악 켜기/끄기" title="배경음악 ON/OFF">
+                        <svg class="bgm-icon" id="bgm-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 18V5l12-2v13"></path>
+                            <circle cx="6" cy="18" r="3"></circle>
+                            <circle cx="18" cy="16" r="3"></circle>
+                        </svg>
+                        <svg class="bgm-icon" id="bgm-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+                            <path d="M9 18V5l12-2v13"></path>
+                            <circle cx="6" cy="18" r="3"></circle>
+                            <circle cx="18" cy="16" r="3"></circle>
+                            <line x1="3" y1="3" x2="21" y2="21" stroke="#fb7185" stroke-width="2.5"></line>
+                        </svg>
+                        <span id="bgm-label">BGM ON</span>
+                    </button>
                 </div>
                 <div class="sub-stats">
                     <div class="score-pill">
@@ -726,6 +875,15 @@
             <div class="mission-panel" id="mission-panel">
                 <div class="mission-label" id="mission-label">[주어진 이차함수 · Lv.1]</div>
                 <div class="mission-target" id="mission-target">y = x² + 3</div>
+                <div class="mission-timer" id="mission-timer">
+                    <div class="timer-row">
+                        <span>TIME LIMIT</span>
+                        <span class="timer-text" id="timer-text">30.0s</span>
+                    </div>
+                    <div class="timer-track">
+                        <div class="timer-fill" id="timer-fill"></div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -734,7 +892,7 @@
             [←][→] 공중 이동으로 꼭짓점 발판에 착지하세요
         </div>
 
-        <div class="mobile-controls">
+        <div class="mobile-controls" id="mobile-controls">
             <div class="d-pad">
                 <div class="btn-move" id="btn-left" aria-label="왼쪽 이동">◀</div>
                 <div class="btn-move" id="btn-right" aria-label="오른쪽 이동">▶</div>
@@ -752,29 +910,17 @@
                 <div class="final-height-row">최고 높이 <span id="final-height" class="stat-highlight">0</span><small>m</small></div>
                 <div class="final-score-row">최종 점수 <span id="final-score" class="stat-score">0</span>점</div>
             </div>
-            <button class="btn-retry" id="btn-retry">RETRY</button>
+            <button type="button" class="btn-retry" id="btn-retry">RETRY</button>
         </div>
     </div>
 
     <script>
-        /**
-         * 슬라임 점프 - 이차함수 꼭짓점 찾기 v5.2 (6단계 고도 배경 개편판)
-         * 1. 위상차 지그재그 레이어(Phase-Shifted Staggered Layers)로 수직 일직선 발판 기둥 원천 제거
-         * 2. 5구역 가중치 기반 다채로운 도달 가능 정답 발판 선정 (머리 바로 위 OVERHEAD 편향 차단)
-         * 3. 화면 내 모든 발판 100% 고유 좌표 보장 (globalUsedCoords + [-5,5]x[-7,7] 동일 도메인)
-         * 4. 하트(♥♥♥), 기절(isStunned) 관통 낙하 및 안전 발판 복귀 시 문제 리셋(소거법 방지)
-         * 5. 6단계 고도별 배경 전환 시스템:
-         *    - 0m ~ 49m: 지상 (원경 산맥, 초원 언덕, 살랑이는 활엽수/침엽수 숲, 적은 구름, 햇살 홀씨)
-         *    - 50m ~ 99m: 푸른 하늘 (맑은 낮 하늘과 뭉게구름)
-         *    - 100m ~ 199m: 노을 (해질녘 황금빛 태양과 노을 구름)
-         *    - 200m ~ 399m: 밤하늘 (초승달과 반짝이는 별빛)
-         *    - 400m ~ 999m: 우주 (심우주 성운과 고리 행성)
-         *    - 1000m 이상: 형이상학적 기하 공간 (천상의 아스트롤라베 성소, 황금 포물선 아치, 3D 회전 다면체 크리스탈)
-         */
+        /* =====================================================================
+         * 1. 상수 및 전역 상태 선언 (TDZ 원천 방지 - 스크립트 최상단 배치)
+         * ===================================================================== */
         const canvas = document.getElementById('game-canvas');
         const ctx = canvas.getContext('2d');
 
-        // 터치 지원 기기 감지 시 모바일 컨트롤 활성화 보조
         if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
             document.body.classList.add('touch-enabled');
         }
@@ -791,55 +937,36 @@
         };
 
         /**
-         * 6개 배경 구간과 1:1로 연동되는 이차함수 난이도 테이블
-         * - 1구간 (0~49m 지상):      a = 1, 일차항 없음 (y = x² + q)
-         * - 2구간 (50~99m 푸른하늘): a = 1, 기본 완전제곱식 (y = x² + bx + c)
-         * - 3구간 (100~199m 노을):   a = 1 또는 -1, 위로 볼록 함수 및 확장된 꼭짓점 범위
-         * - 4구간 (200~399m 밤하늘): a = ±2, ±3 다양한 정수 이차항 계수
-         * - 5구간 (400~999m 우주):   a = ±3, ±4, ±5 고계수 및 ±1/2 분수 이차항 계수 등장
-         * - 6구간 (1000m+ 기하공간): a = ±1/2, ±3/2, ±1/3, ±2/3, ±1/4 유리수 계수 및 ±4, ±5, ±6 최고난도
+         * 7구간 배경·난이도·시간제한 1:1 연동 테이블
+         * - 1구간 (0~49m 지상):        a = 1, 일차항 없음 (y = x² + q), 시간제한 없음
+         * - 2구간 (50~99m 푸른하늘):   a = 1, 기본 완전제곱식 (y = x² + bx + c), 시간제한 없음
+         * - 3구간 (100~199m 노을):     a = +1, -1, 시간제한 없음
+         * - 4구간 (200~299m 초저녁 밤): a = ±2, ±3, 약간 밝은 초저녁 밤하늘, 시간제한 없음
+         * - 5구간 (300~399m 한밤중):   a = ±2, ±3 (4구간과 동일 난이도), 어두운 한밤중, 30초 시간제한
+         * - 6구간 (400~499m 우주):     고계수 정수(±3, ±4, ±5) 및 분수(±1/2), 20초 시간제한
+         * - 7구간 (500m+ 기하 공간):   유리수 계수(±1/2, ±3/2, ±1/3, ±2/3, ±1/4) 및 대형 정수(±4, ±5, ±6), 10초 시간제한
          */
         const DIFFICULTY_STAGES = [
-            { idx: 0, minHeight: 0,    badge: '1구간 · 지상',      levelTag: 'Lv.1', dom: { pMin: -4, pMax: 4, qMin: -9,  qMax: 9  } },
-            { idx: 1, minHeight: 50,   badge: '2구간 · 푸른 하늘', levelTag: 'Lv.2', dom: { pMin: -4, pMax: 4, qMin: -7,  qMax: 7  } },
-            { idx: 2, minHeight: 100,  badge: '3구간 · 노을',      levelTag: 'Lv.3', dom: { pMin: -6, pMax: 6, qMin: -9,  qMax: 9  } },
-            { idx: 3, minHeight: 200,  badge: '4구간 · 밤하늘',    levelTag: 'Lv.4', dom: { pMin: -5, pMax: 5, qMin: -9,  qMax: 9  } },
-            { idx: 4, minHeight: 400,  badge: '5구간 · 우주',      levelTag: 'Lv.5', dom: { pMin: -6, pMax: 6, qMin: -11, qMax: 11 } },
-            { idx: 5, minHeight: 1000, badge: '6구간 · 기하 공간', levelTag: 'Lv.6', dom: { pMin: -8, pMax: 8, qMin: -14, qMax: 14 } }
+            { idx: 0, minHeight: 0,   badge: '1구간 · 지상',      levelTag: 'Lv.1', timeLimit: 0,  dom: { pMin: -4, pMax: 4, qMin: -9,  qMax: 9  } },
+            { idx: 1, minHeight: 50,  badge: '2구간 · 푸른 하늘', levelTag: 'Lv.2', timeLimit: 0,  dom: { pMin: -4, pMax: 4, qMin: -7,  qMax: 7  } },
+            { idx: 2, minHeight: 100, badge: '3구간 · 노을',      levelTag: 'Lv.3', timeLimit: 0,  dom: { pMin: -6, pMax: 6, qMin: -9,  qMax: 9  } },
+            { idx: 3, minHeight: 200, badge: '4구간 · 초저녁 밤', levelTag: 'Lv.4', timeLimit: 0,  dom: { pMin: -5, pMax: 5, qMin: -9,  qMax: 9  } },
+            { idx: 4, minHeight: 300, badge: '5구간 · 한밤중',    levelTag: 'Lv.5', timeLimit: 30, dom: { pMin: -5, pMax: 5, qMin: -9,  qMax: 9  } },
+            { idx: 5, minHeight: 400, badge: '6구간 · 우주',      levelTag: 'Lv.6', timeLimit: 20, dom: { pMin: -6, pMax: 6, qMin: -11, qMax: 11 } },
+            { idx: 6, minHeight: 500, badge: '7구간 · 기하 공간', levelTag: 'Lv.7', timeLimit: 10, dom: { pMin: -8, pMax: 8, qMin: -14, qMax: 14 } }
         ];
 
-        // 캔버스 및 게임 상태 변수
-        let width = window.innerWidth;
-        let height = window.innerHeight;
-        let dpr = Math.min(window.devicePixelRatio || 1, 2);
-        let animationId = null;
-        let lastFrameTime = null;
-
-        let score = 0;
-        let maxHeight = 0;
-        let currentStageIdx = 0;
-        let hearts = CONFIG.MAX_HEARTS;
-        let combo = 0;
-        let isGameOver = false;
-
-        let cameraY = 0;
-        let cameraTargetY = 0;
-        let initialGroundY = 0;
-        let shakeTimer = 0;
-        let shakeMag = 0;
-
         /**
-         * 6단계 고도별 배경 하늘 테마 정의
-         * 0~49m 지상 -> 50~99m 푸른하늘 -> 100~199m 노을 -> 200~399m 밤하늘 -> 400~999m 우주 -> 1000m+ 형이상학적 기하 공간
+         * 7단계 고도별 배경 하늘 테마
          */
         const SKY_THEMES = [
             {
-                minHeight: 0,              // 0m ~ 49m: 평화로운 초원 & 숲속 지상
-                top: [115, 208, 250],      // 상쾌한 아침 하늘빛
-                mid: [182, 233, 252],      // 맑고 부드러운 하늘
-                bottom: [226, 246, 222],   // 초원 위 따스한 햇살 공기
+                minHeight: 0,              // 1구간 (0~49m): 평화로운 지상 초원 & 숲
+                top: [115, 208, 250],
+                mid: [182, 233, 252],
+                bottom: [226, 246, 222],
                 cloudColor: [255, 255, 255],
-                cloudAlpha: 0.25,          // 지상에서는 구름 투명도 및 개수 감소
+                cloudAlpha: 0.25,
                 groundAlpha: 1,
                 sunsetGlow: 0,
                 starAlpha: 0,
@@ -849,10 +976,10 @@
                 geoAlpha: 0
             },
             {
-                minHeight: 50,             // 50m ~ 99m: 맑고 푸른 하늘
-                top: [79, 195, 247],       // #4fc3f7 맑은 낮 하늘
-                mid: [129, 212, 250],      // #81d4fa
-                bottom: [225, 245, 254],   // #e1f5fe
+                minHeight: 50,             // 2구간 (50~99m): 맑고 푸른 하늘
+                top: [79, 195, 247],
+                mid: [129, 212, 250],
+                bottom: [225, 245, 254],
                 cloudColor: [255, 255, 255],
                 cloudAlpha: 0.65,
                 groundAlpha: 0,
@@ -864,60 +991,75 @@
                 geoAlpha: 0
             },
             {
-                minHeight: 100,            // 100m ~ 199m: 황금빛 노을
-                top: [69, 54, 122],        // #45367a 노을 지는 보랏빛 상공
-                mid: [242, 113, 65],       // #f27141 주황빛 해질녘 노을
-                bottom: [255, 202, 122],   // #ffca7a 황금 살구빛 지평선
+                minHeight: 100,            // 3구간 (100~199m): 황금빛 노을
+                top: [69, 54, 122],
+                mid: [242, 113, 65],
+                bottom: [255, 202, 122],
                 cloudColor: [255, 218, 185],
                 cloudAlpha: 0.52,
                 groundAlpha: 0,
                 sunsetGlow: 1,
-                starAlpha: 0.22,
-                starDensity: 0.14,
+                starAlpha: 0.18,
+                starDensity: 0.12,
                 moonAlpha: 0,
                 spaceAlpha: 0,
                 geoAlpha: 0
             },
             {
-                minHeight: 200,            // 200m ~ 399m: 구름 없이 맑고 고요한 밤하늘 (적은 별 + 초승달)
-                top: [5, 9, 24],           // #050918 고요한 밤하늘 상공
-                mid: [13, 23, 54],         // #0d1736 맑은 미드나잇 네이비
-                bottom: [26, 42, 82],      // #1a2a52 달빛 어린 수평선
+                minHeight: 200,            // 4구간 (200~299m): 약간 밝은 코발트·인디고 초저녁 밤하늘
+                top: [22, 38, 92],
+                mid: [45, 68, 138],
+                bottom: [94, 114, 178],
+                cloudColor: [196, 210, 245],
+                cloudAlpha: 0.24,
+                groundAlpha: 0,
+                sunsetGlow: 0.14,
+                starAlpha: 0.55,
+                starDensity: 0.13,
+                moonAlpha: 0.68,
+                spaceAlpha: 0,
+                geoAlpha: 0
+            },
+            {
+                minHeight: 300,            // 5구간 (300~399m): 구름 없는 어두운 한밤중의 밤하늘
+                top: [4, 7, 20],
+                mid: [10, 18, 44],
+                bottom: [20, 34, 70],
                 cloudColor: [148, 163, 184],
-                cloudAlpha: 0,             // 밤하늘 구름 완전 제거
+                cloudAlpha: 0,
                 groundAlpha: 0,
                 sunsetGlow: 0,
-                starAlpha: 0.82,
-                starDensity: 0.19,         // 소수의 잔잔한 별만 표시하여 우주와 확실히 차별화
+                starAlpha: 0.90,
+                starDensity: 0.24,
                 moonAlpha: 1,
                 spaceAlpha: 0,
                 geoAlpha: 0
             },
             {
-                minHeight: 400,            // 400m ~ 999m: 칠흑 같은 심우주 (은하수, 나선은하, 성운, 고리행성, 수많은 별)
-                top: [0, 0, 4],            // #000004 칠흑 같은 심우주 블랙
-                mid: [2, 3, 10],           // #02030a 딥 보이드 블랙
-                bottom: [5, 6, 16],        // #050610 어두운 코스믹 어비스
+                minHeight: 400,            // 6구간 (400~499m): 칠흑 같은 심우주 (은하수, 나선은하, 고리행성, 수많은 별)
+                top: [0, 0, 4],
+                mid: [2, 3, 10],
+                bottom: [5, 6, 16],
                 cloudColor: [120, 110, 160],
                 cloudAlpha: 0,
                 groundAlpha: 0,
                 sunsetGlow: 0,
                 starAlpha: 1.0,
-                starDensity: 1.0,          // 모든 심우주 별빛 활성화
+                starDensity: 1.0,
                 moonAlpha: 0,
                 spaceAlpha: 1,
                 geoAlpha: 0
             },
             {
-                minHeight: 1000,           // 1000m 이상: 칠흑의 심연 속 기하 도형만 신비롭게 발광하는 공간
-                top: [1, 1, 5],            // #010105 심연의 옵시디언 블랙
-                mid: [2, 3, 8],            // #020308 칠흑 보이드
-                bottom: [3, 5, 12],        // #03050c 극도로 어두운 심연
+                minHeight: 500,            // 7구간 (500m 이상): 형이상학적 기하 공간
+                top: [1, 1, 5],
+                mid: [2, 3, 8],
+                bottom: [3, 5, 12],
                 cloudColor: [180, 215, 235],
                 cloudAlpha: 0,
                 groundAlpha: 0,
                 sunsetGlow: 0,
-                starAlpha: 0,              // 일반 별을 비워 오직 기하학적 도형과 빛 입자만 빛나도록 연출
+                starAlpha: 0,
                 starDensity: 0,
                 moonAlpha: 0,
                 spaceAlpha: 0,
@@ -925,7 +1067,52 @@
             }
         ];
 
-        let skyState = {
+        // 전역 게임 상태 변수
+        let width = Math.max(320, window.innerWidth || 360);
+        let height = Math.max(320, window.innerHeight || 640);
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let animationId = null;
+        let lastFrameTime = null;
+
+        let score = 0;
+        let maxHeight = 0;
+        let currentStageIdx = 0;
+        let hearts = CONFIG.MAX_HEARTS;
+        let combo = 0;
+        let timedCombo = 0; // 300m 이상(시간제한 구간) 연속 정답 카운터 (10회마다 하트 +1)
+        let isGameOver = false;
+
+        let missionTimeLimit = 0;
+        let missionTimeLeft = 0;
+        let lastDisplayedTimerText = '';
+
+        let cameraY = 0;
+        let cameraTargetY = 0;
+        let initialGroundY = 0;
+        let shakeTimer = 0;
+        let shakeMag = 0;
+
+        let isCharging = false;
+        let chargePower = 0;
+
+        let nextLayerId = 1;
+        let lastLayerPhase = Math.random();
+        let topGeneratedY = 0;
+
+        let lastAnswerZone = null;
+        let lastAnswerSide = null;
+        let sameSideStreak = 0;
+        let lastAnswerLayerOffset = null;
+
+        let currentTarget = {
+            num: 1,
+            den: 1,
+            p: null,
+            q: null,
+            equationHtml: 'y = x² + 3'
+        };
+
+        const skyState = {
             top: [...SKY_THEMES[0].top],
             mid: [...SKY_THEMES[0].mid],
             bottom: [...SKY_THEMES[0].bottom],
@@ -940,29 +1127,6 @@
             geoAlpha: 0
         };
 
-        let isCharging = false;
-        let chargePower = 0;
-
-        // 레이어 생성 및 위상차 추적 상태
-        let nextLayerId = 1;
-        let lastLayerPhase = Math.random();
-        let topGeneratedY = 0;
-
-        // 정답 발판 구역 편향 방지 히스토리
-        let lastAnswerZone = null;        // 'FAR_LEFT' | 'MID_LEFT' | 'OVERHEAD' | 'MID_RIGHT' | 'FAR_RIGHT'
-        let lastAnswerSide = null;        // 'LEFT' | 'RIGHT' | 'CENTER'
-        let sameSideStreak = 0;
-        let lastAnswerLayerOffset = null; // 1 | 2
-        // 현재 출제된 이차함수 y = (num/den)(x - p)^2 + q = ax^2 + bx + c
-        let currentTarget = {
-            num: 1,
-            den: 1,
-            p: null,
-            q: null,
-            equationHtml: 'y = x² + 3'
-        };
-
-        // 슬라임 플레이어 객체
         const player = {
             x: 0,
             y: 0,
@@ -973,12 +1137,12 @@
             faceDir: 1,
             squash: 1,
             stretch: 1,
-            color: '#00e676',
             isGrounded: false,
             isStunned: false,
             currentPlatform: null,
             lastSafeX: 0,
-            respawnGuardTimer: 0
+            respawnGuardTimer: 0,
+            happyTimer: 0
         };
 
         let platforms = [];
@@ -987,8 +1151,6 @@
         let clouds = [];
         let stars = [];
         let cosmicDust = [];
-
-        // 지상(0~49m) 전용 자연 풍경 요소 및 형이상학적 기하 공간(1000m+) 전용 3D 도형 요소
         let groundTrees = [];
         let groundFlowers = [];
         let groundMotes = [];
@@ -999,6 +1161,349 @@
         const keyState = { left: false, right: false };
         const touchState = { left: false, right: false, jump: false };
 
+        /* =====================================================================
+         * 2. 안전한 Web Audio API 감성 사운드 엔진 (완전 예외 격리)
+         * ===================================================================== */
+        const SoundEngine = (() => {
+            let audioCtx = null;
+            let masterGain = null;
+            let sfxBus = null;
+            let bgmBus = null;
+            let bgmEnabled = true;
+            let bgmSchedulerId = null;
+            let nextBgmNoteTime = 0;
+            let bgmStep = 0;
+
+            const BGM_TEMPO_SEC = 0.36;
+            const BGM_PATTERN = [
+                { mel: 349.23, bass: 174.61 }, { mel: 440.00 }, { mel: 523.25 }, { mel: 659.25 },
+                { mel: 587.33 },               { mel: 523.25 }, { mel: 440.00 }, { mel: null },
+                { mel: 329.63, bass: 130.81 }, { mel: 392.00 }, { mel: 493.88 }, { mel: 587.33 },
+                { mel: 659.25 },               { mel: 587.33 }, { mel: 392.00 }, { mel: null },
+                { mel: 293.66, bass: 146.83 }, { mel: 349.23 }, { mel: 440.00 }, { mel: 523.25 },
+                { mel: 659.25 },               { mel: 523.25 }, { mel: 440.00 }, { mel: 349.23 },
+                { mel: 293.66, bass: 116.54 }, { mel: 349.23 }, { mel: 440.00 }, { mel: 587.33 },
+                { mel: 523.25, bass: 130.81 }, { mel: 440.00 }, { mel: 392.00 }, { mel: null }
+            ];
+
+            function ensureContext() {
+                try {
+                    if (!audioCtx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioCtx) return null;
+                        audioCtx = new AudioCtx();
+
+                        masterGain = audioCtx.createGain();
+                        masterGain.gain.setValueAtTime(0.82, audioCtx.currentTime);
+                        masterGain.connect(audioCtx.destination);
+
+                        const sfxFilter = audioCtx.createBiquadFilter();
+                        sfxFilter.type = 'lowpass';
+                        sfxFilter.frequency.setValueAtTime(2800, audioCtx.currentTime);
+                        sfxFilter.Q.setValueAtTime(0.7, audioCtx.currentTime);
+                        sfxFilter.connect(masterGain);
+
+                        sfxBus = audioCtx.createGain();
+                        sfxBus.gain.setValueAtTime(0.72, audioCtx.currentTime);
+                        sfxBus.connect(sfxFilter);
+
+                        const bgmFilter = audioCtx.createBiquadFilter();
+                        bgmFilter.type = 'lowpass';
+                        bgmFilter.frequency.setValueAtTime(1650, audioCtx.currentTime);
+                        bgmFilter.Q.setValueAtTime(0.5, audioCtx.currentTime);
+                        bgmFilter.connect(masterGain);
+
+                        bgmBus = audioCtx.createGain();
+                        bgmBus.gain.setValueAtTime(bgmEnabled ? 0.32 : 0.0001, audioCtx.currentTime);
+                        bgmBus.connect(bgmFilter);
+                    }
+
+                    if (audioCtx && audioCtx.state === 'suspended') {
+                        const p = audioCtx.resume();
+                        if (p && typeof p.catch === 'function') p.catch(() => {});
+                    }
+                    return audioCtx;
+                } catch (err) {
+                    return null;
+                }
+            }
+
+            function scheduleKalimbaNote(freq, startTime, duration, peakGain, isBass) {
+                try {
+                    if (!audioCtx || !bgmBus || !freq) return;
+                    const safePeak = Math.max(0.001, peakGain);
+                    const oscMain = audioCtx.createOscillator();
+                    const oscHarm = audioCtx.createOscillator();
+                    const noteGain = audioCtx.createGain();
+                    const harmGain = audioCtx.createGain();
+
+                    oscMain.type = isBass ? 'sine' : 'triangle';
+                    oscMain.frequency.setValueAtTime(Math.max(40, freq), startTime);
+
+                    oscHarm.type = 'sine';
+                    oscHarm.frequency.setValueAtTime(Math.max(80, freq * 2), startTime);
+
+                    harmGain.gain.setValueAtTime(isBass ? 0.12 : 0.15, startTime);
+                    harmGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration * 0.45);
+
+                    noteGain.gain.setValueAtTime(0.0001, startTime);
+                    noteGain.gain.linearRampToValueAtTime(safePeak, startTime + 0.018);
+                    noteGain.gain.exponentialRampToValueAtTime(Math.max(0.0002, safePeak * 0.38), startTime + duration * 0.35);
+                    noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+                    oscMain.connect(noteGain);
+                    oscHarm.connect(harmGain);
+                    harmGain.connect(noteGain);
+                    noteGain.connect(bgmBus);
+
+                    oscMain.start(startTime);
+                    oscHarm.start(startTime);
+                    oscMain.stop(startTime + duration + 0.03);
+                    oscHarm.stop(startTime + duration + 0.03);
+                } catch (err) {}
+            }
+
+            function runBgmScheduler() {
+                try {
+                    if (!bgmEnabled || !audioCtx || audioCtx.state !== 'running') return;
+                    const lookAhead = 0.18;
+                    if (nextBgmNoteTime < audioCtx.currentTime - 0.05) {
+                        nextBgmNoteTime = audioCtx.currentTime + 0.04;
+                    }
+                    while (nextBgmNoteTime < audioCtx.currentTime + lookAhead) {
+                        const stepData = BGM_PATTERN[bgmStep % BGM_PATTERN.length];
+                        if (stepData.bass) {
+                            scheduleKalimbaNote(stepData.bass, nextBgmNoteTime, BGM_TEMPO_SEC * 3.6, 0.13, true);
+                        }
+                        if (stepData.mel) {
+                            const vel = (bgmStep % 4 === 0) ? 0.155 : 0.11;
+                            scheduleKalimbaNote(stepData.mel, nextBgmNoteTime, BGM_TEMPO_SEC * 2.1, vel, false);
+                        }
+                        nextBgmNoteTime += BGM_TEMPO_SEC;
+                        bgmStep = (bgmStep + 1) % BGM_PATTERN.length;
+                    }
+                } catch (err) {}
+            }
+
+            function startBgmLoopIfReady() {
+                try {
+                    const ac = ensureContext();
+                    if (!ac) return;
+                    if (bgmSchedulerId === null) {
+                        nextBgmNoteTime = ac.currentTime + 0.06;
+                        bgmSchedulerId = setInterval(runBgmScheduler, 80);
+                    }
+                } catch (err) {}
+            }
+
+            return {
+                unlock() {
+                    startBgmLoopIfReady();
+                },
+
+                toggleBgm() {
+                    bgmEnabled = !bgmEnabled;
+                    try {
+                        const ac = ensureContext();
+                        if (ac && bgmBus) {
+                            const now = ac.currentTime;
+                            bgmBus.gain.cancelScheduledValues(now);
+                            bgmBus.gain.setValueAtTime(Math.max(0.0001, bgmBus.gain.value || 0.0001), now);
+                            if (bgmEnabled) {
+                                nextBgmNoteTime = now + 0.06;
+                                bgmBus.gain.exponentialRampToValueAtTime(0.32, now + 0.18);
+                                startBgmLoopIfReady();
+                            } else {
+                                bgmBus.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+                            }
+                        }
+                    } catch (err) {}
+                    return bgmEnabled;
+                },
+
+                playJump(chargeRatio = 0) {
+                    try {
+                        const ac = ensureContext();
+                        if (!ac || !sfxBus) return;
+                        startBgmLoopIfReady();
+
+                        const now = ac.currentTime;
+                        const r = Math.max(0, Math.min(1, chargeRatio));
+                        const startFreq = 230 + r * 75;
+                        const endFreq = 490 + r * 240;
+                        const dur = 0.19 + r * 0.05;
+
+                        const osc = ac.createOscillator();
+                        const sub = ac.createOscillator();
+                        const subGain = ac.createGain();
+                        const gain = ac.createGain();
+
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(startFreq, now);
+                        osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur * 0.78);
+                        osc.frequency.exponentialRampToValueAtTime(endFreq * 0.92, now + dur);
+
+                        sub.type = 'triangle';
+                        sub.frequency.setValueAtTime(startFreq * 0.5, now);
+                        sub.frequency.exponentialRampToValueAtTime(endFreq * 0.5, now + dur * 0.8);
+                        subGain.gain.setValueAtTime(0.18, now);
+
+                        gain.gain.setValueAtTime(0.0001, now);
+                        gain.gain.linearRampToValueAtTime(0.22 + r * 0.06, now + 0.016);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+                        osc.connect(gain);
+                        sub.connect(subGain);
+                        subGain.connect(gain);
+                        gain.connect(sfxBus);
+
+                        osc.start(now);
+                        sub.start(now);
+                        osc.stop(now + dur + 0.02);
+                        sub.stop(now + dur + 0.02);
+                    } catch (err) {}
+                },
+
+                playLand(impactStrength = 1) {
+                    try {
+                        const ac = ensureContext();
+                        if (!ac || !sfxBus) return;
+
+                        const now = ac.currentTime;
+                        const vol = Math.max(0.01, Math.min(0.20, 0.09 + impactStrength * 0.01));
+                        const osc = ac.createOscillator();
+                        const gain = ac.createGain();
+
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(245, now);
+                        osc.frequency.exponentialRampToValueAtTime(135, now + 0.055);
+                        osc.frequency.exponentialRampToValueAtTime(195, now + 0.105);
+
+                        gain.gain.setValueAtTime(0.0001, now);
+                        gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.115);
+
+                        osc.connect(gain);
+                        gain.connect(sfxBus);
+
+                        osc.start(now);
+                        osc.stop(now + 0.13);
+                    } catch (err) {}
+                },
+
+                playCorrect(currentCombo = 1) {
+                    try {
+                        const ac = ensureContext();
+                        if (!ac || !sfxBus) return;
+
+                        const now = ac.currentTime;
+                        const roots = [523.25, 587.33, 659.25, 698.46, 783.99];
+                        const root = roots[(Math.max(1, currentCombo) - 1) % roots.length];
+                        const notes = [root, root * 1.25, root * 1.5];
+
+                        notes.forEach((freq, idx) => {
+                            const t = now + idx * 0.055;
+                            const dur = 0.36;
+                            const osc = ac.createOscillator();
+                            const bell = ac.createOscillator();
+                            const gain = ac.createGain();
+                            const bellGain = ac.createGain();
+
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(freq, t);
+
+                            bell.type = 'sine';
+                            bell.frequency.setValueAtTime(freq * 2, t);
+                            bellGain.gain.setValueAtTime(0.14, t);
+                            bellGain.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.5);
+
+                            gain.gain.setValueAtTime(0.0001, t);
+                            gain.gain.linearRampToValueAtTime(0.17, t + 0.014);
+                            gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+                            osc.connect(gain);
+                            bell.connect(bellGain);
+                            bellGain.connect(gain);
+                            gain.connect(sfxBus);
+
+                            osc.start(t);
+                            bell.start(t);
+                            osc.stop(t + dur + 0.03);
+                            bell.stop(t + dur + 0.03);
+                        });
+                    } catch (err) {}
+                },
+
+                playSparkle(isHeartHeal = false) {
+                    try {
+                        const ac = ensureContext();
+                        if (!ac || !sfxBus) return;
+
+                        const now = ac.currentTime;
+                        const notes = isHeartHeal
+                            ? [523.25, 659.25, 783.99, 1046.50, 1318.51]
+                            : [440.00, 554.37, 659.25, 880.00];
+
+                        notes.forEach((freq, idx) => {
+                            const t = now + idx * 0.06;
+                            const dur = 0.44;
+                            const osc = ac.createOscillator();
+                            const gain = ac.createGain();
+
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, t);
+
+                            gain.gain.setValueAtTime(0.0001, t);
+                            gain.gain.linearRampToValueAtTime(0.14, t + 0.016);
+                            gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+                            osc.connect(gain);
+                            gain.connect(sfxBus);
+
+                            osc.start(t);
+                            osc.stop(t + dur + 0.03);
+                        });
+                    } catch (err) {}
+                },
+
+                playSoftOops() {
+                    try {
+                        const ac = ensureContext();
+                        if (!ac || !sfxBus) return;
+
+                        const now = ac.currentTime;
+                        const tones = [
+                            { start: 310, end: 235, delay: 0,    dur: 0.16 },
+                            { start: 230, end: 165, delay: 0.11, dur: 0.24 }
+                        ];
+
+                        tones.forEach(tn => {
+                            const t = now + tn.delay;
+                            const osc = ac.createOscillator();
+                            const gain = ac.createGain();
+
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(tn.start, t);
+                            osc.frequency.exponentialRampToValueAtTime(tn.end, t + tn.dur);
+
+                            gain.gain.setValueAtTime(0.0001, t);
+                            gain.gain.linearRampToValueAtTime(0.18, t + 0.018);
+                            gain.gain.exponentialRampToValueAtTime(0.0001, t + tn.dur);
+
+                            osc.connect(gain);
+                            gain.connect(sfxBus);
+
+                            osc.start(t);
+                            osc.stop(t + tn.dur + 0.03);
+                        });
+                    } catch (err) {}
+                }
+            };
+        })();
+
+        /* =====================================================================
+         * 3. 유틸리티, 입력 동기화, 반응형 리사이즈 및 배경 초기화
+         * ===================================================================== */
         function syncInputKeys() {
             keys.left = keyState.left || touchState.left;
             keys.right = keyState.right || touchState.right;
@@ -1021,7 +1526,7 @@
         function hasTouchControls() {
             return document.body.classList.contains('touch-enabled') ||
                 width <= 768 ||
-                (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+                Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
         }
 
         function getInitialGroundY() {
@@ -1032,6 +1537,45 @@
 
         function lerpNum(curr, target, t) {
             return curr + (target - curr) * t;
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function pickNonZeroInt(min, max) {
+            const list = [];
+            for (let v = min; v <= max; v++) {
+                if (v !== 0) list.push(v);
+            }
+            return pickRandom(list);
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function roundRectPath(c, x, y, w, h, radius) {
+            const safeW = Math.max(1, w);
+            const safeH = Math.max(1, h);
+            const r = Math.max(0, Math.min(radius, safeW / 2, safeH / 2));
+            c.moveTo(x + r, y);
+            c.lineTo(x + safeW - r, y);
+            c.quadraticCurveTo(x + safeW, y, x + safeW, y + r);
+            c.lineTo(x + safeW, y + safeH - r);
+            c.quadraticCurveTo(x + safeW, y + safeH, x + safeW - r, y + safeH);
+            c.lineTo(x + r, y + safeH);
+            c.quadraticCurveTo(x, y + safeH, x, y + safeH - r);
+            c.lineTo(x, y + r);
+            c.quadraticCurveTo(x, y, x + r, y);
         }
 
         function getActiveSkyTheme(heightM) {
@@ -1061,7 +1605,7 @@
 
         function updateSkyState(dt = 1) {
             const target = getActiveSkyTheme(maxHeight);
-            const t = 1 - Math.pow(1 - 0.03, dt);
+            const t = 1 - Math.pow(1 - 0.035, dt);
             for (let i = 0; i < 3; i++) {
                 skyState.top[i] = lerpNum(skyState.top[i], target.top[i], t);
                 skyState.mid[i] = lerpNum(skyState.mid[i], target.mid[i], t);
@@ -1085,7 +1629,7 @@
             stars = [];
             for (let i = 0; i < totalStars; i++) {
                 const rank = i / totalStars;
-                const isEarlyStar = rank < 0.22;
+                const isEarlyStar = rank < 0.25;
                 stars.push({
                     rank,
                     nx: Math.random(),
@@ -1101,11 +1645,9 @@
 
             cosmicDust = [];
             for (let i = 0; i < 85; i++) {
-                const along = (Math.random() - 0.5) * 1.5;
-                const spread = (Math.random() + Math.random() - 1) * 0.13;
                 cosmicDust.push({
-                    along,
-                    spread,
+                    along: (Math.random() - 0.5) * 1.5,
+                    spread: (Math.random() + Math.random() - 1) * 0.13,
                     size: Math.random() * 1.15 + 0.4,
                     alpha: Math.random() * 0.55 + 0.25,
                     tint: spaceTints[i % spaceTints.length]
@@ -1210,37 +1752,34 @@
 
         function createPolyhedronGeometry(type) {
             if (type === 'octahedron') {
-                const vertices = [
-                    [0, -1.15, 0], [0, 1.15, 0],
-                    [-0.9, 0, 0], [0.9, 0, 0],
-                    [0, 0, -0.9], [0, 0, 0.9]
-                ];
-                const edges = [
-                    [0, 2], [0, 3], [0, 4], [0, 5],
-                    [1, 2], [1, 3], [1, 4], [1, 5],
-                    [2, 4], [4, 3], [3, 5], [5, 2]
-                ];
-                const faces = [
-                    [0, 2, 5], [0, 5, 3], [0, 3, 4], [0, 4, 2],
-                    [1, 5, 2], [1, 3, 5], [1, 4, 3], [1, 2, 4]
-                ];
-                return { vertices, edges, faces };
+                return {
+                    vertices: [
+                        [0, -1.15, 0], [0, 1.15, 0],
+                        [-0.9, 0, 0], [0.9, 0, 0],
+                        [0, 0, -0.9], [0, 0, 0.9]
+                    ],
+                    edges: [
+                        [0, 2], [0, 3], [0, 4], [0, 5],
+                        [1, 2], [1, 3], [1, 4], [1, 5],
+                        [2, 4], [4, 3], [3, 5], [5, 2]
+                    ],
+                    faces: [
+                        [0, 2, 5], [0, 5, 3], [0, 3, 4], [0, 4, 2],
+                        [1, 5, 2], [1, 3, 5], [1, 4, 3], [1, 2, 4]
+                    ]
+                };
             } else if (type === 'tesseract') {
                 const vertices = [];
                 const outer = 0.78;
                 const inner = 0.40;
                 for (const z of [-outer, outer]) {
                     for (const y of [-outer, outer]) {
-                        for (const x of [-outer, outer]) {
-                            vertices.push([x, y, z]);
-                        }
+                        for (const x of [-outer, outer]) vertices.push([x, y, z]);
                     }
                 }
                 for (const z of [-inner, inner]) {
                     for (const y of [-inner, inner]) {
-                        for (const x of [-inner, inner]) {
-                            vertices.push([x, y, z]);
-                        }
+                        for (const x of [-inner, inner]) vertices.push([x, y, z]);
                     }
                 }
                 const cubeEdges = [
@@ -1250,12 +1789,9 @@
                 ];
                 const edges = [];
                 cubeEdges.forEach(([a, b]) => {
-                    edges.push([a, b]);
-                    edges.push([a + 8, b + 8]);
+                    edges.push([a, b], [a + 8, b + 8]);
                 });
-                for (let i = 0; i < 8; i++) {
-                    edges.push([i, i + 8]);
-                }
+                for (let i = 0; i < 8; i++) edges.push([i, i + 8]);
                 const faces = [
                     [0, 1, 3, 2], [4, 5, 7, 6],
                     [0, 1, 5, 4], [2, 3, 7, 6]
@@ -1322,12 +1858,24 @@
             }
         }
 
+        function initClouds() {
+            clouds = [];
+            for (let i = 0; i < 12; i++) {
+                clouds.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 0.55 + 0.45,
+                    speed: Math.random() * 0.42 + 0.16,
+                    showOnGround: i % 3 === 0
+                });
+            }
+        }
+
         function computeCameraTargetForPlatform(plat) {
             let desiredPlayerScreenY;
             if (height < 500) {
                 desiredPlayerScreenY = Math.max(height * 0.56, height - 112);
             } else if (hasTouchControls()) {
-                // 모바일 세로 화면: 하단 터치 버튼과 상단 HUD 사이 중앙 영역에 발판 층이 여유 있게 보이도록 정렬
                 desiredPlayerScreenY = Math.min(height - 156, Math.max(height * 0.62, 320));
             } else {
                 desiredPlayerScreenY = Math.min(height - 130, Math.max(height * 0.70, 460));
@@ -1336,9 +1884,6 @@
             return Math.min(0, targetPlayerY - desiredPlayerScreenY);
         }
 
-        /**
-         * 화면 너비별 최적 발판 개수·크기·최소 간격을 계산하여 모바일 발판 겹침을 원천 방지
-         */
         function getResponsiveLayerSpec() {
             const margin = width < 480 ? 10 : 12;
             const availW = Math.max(180, width - margin * 2);
@@ -1349,19 +1894,16 @@
             let minGap;
 
             if (width < 460) {
-                // 스마트폰 세로 화면: 한 층당 2개씩 배치해 겹침을 없애고 슬라임 점프 통로와 좌표 가독성 확보
                 numPlatforms = 2;
                 platW = Math.max(78, Math.min(102, Math.floor(availW * 0.28)));
                 platH = 30;
                 minGap = Math.max(28, Math.floor(availW * 0.10));
             } else if (width < 680) {
-                // 소형 태블릿 및 중간 폭 화면: 한 층당 3개 배치
                 numPlatforms = 3;
                 platW = Math.max(90, Math.min(110, Math.floor(availW * 0.22)));
                 platH = 31;
                 minGap = 24;
             } else {
-                // 태블릿 / 데스크톱
                 platW = 122;
                 platH = 32;
                 const targetBandW = 215;
@@ -1369,7 +1911,6 @@
                 minGap = 24;
             }
 
-            // 어떤 극단적인 작은 화면에서도 (발판 폭 합 + 간격 합)이 가용 화면 폭을 넘지 않도록 보장
             const maxTotalSpan = availW - 4;
             if (numPlatforms * platW + (numPlatforms - 1) * minGap > maxTotalSpan) {
                 minGap = Math.max(14, Math.floor((maxTotalSpan - numPlatforms * platW) / Math.max(1, numPlatforms - 1)));
@@ -1381,9 +1922,6 @@
             return { platW, platH, numPlatforms, minGap, margin };
         }
 
-        /**
-         * 한 층 안의 발판들이 절대 서로 겹치지 않도록 양방향 간격 보정 수행
-         */
         function enforceLayerSpacing(layerPlats, minGap = 20, margin = 12) {
             if (!layerPlats || layerPlats.length === 0) return;
             layerPlats.sort((a, b) => a.x - b.x);
@@ -1425,10 +1963,10 @@
         }
 
         function resize() {
-            const prevWidth = width || window.innerWidth;
-            const prevHeight = height || window.innerHeight;
-            width = window.innerWidth;
-            height = window.innerHeight;
+            const prevWidth = width || window.innerWidth || 360;
+            const prevHeight = height || window.innerHeight || 640;
+            width = Math.max(280, window.innerWidth || 360);
+            height = Math.max(280, window.innerHeight || 640);
             dpr = Math.min(window.devicePixelRatio || 1, 2);
 
             canvas.width = Math.round(width * dpr);
@@ -1455,10 +1993,9 @@
 
                 platforms.forEach(p => {
                     if (p.type === 'safe') {
-                        p.w = Math.min(600, width - 24);
-                        p.h = width < 480 ? 38 : 44;
+                        p.w = Math.max(220, Math.min(600, width - 24));
+                        p.h = width < 480 ? 40 : 46;
                         p.x = (width - p.w) / 2;
-                        // 아직 시작 지점에 서 있는 상태라면 모바일 주소창 변화 등에 맞춰 시작 발판 높이도 정렬
                         if (maxHeight === 0 && player.currentPlatform === p) {
                             const newGroundY = getInitialGroundY();
                             const dy = newGroundY - p.y;
@@ -1478,7 +2015,6 @@
                     }
                 });
 
-                // 넓은 화면에서 좁은 모바일 화면으로 전환될 때 층당 초과 발판을 안전하게 정리하여 겹침 방지
                 byLayer.forEach(layerPlats => {
                     if (layerPlats.length > numPlatforms) {
                         const prioritized = [...layerPlats].sort((a, b) => {
@@ -1508,16 +2044,15 @@
                 }
             }
         }
+
         window.addEventListener('resize', resize);
         if (window.visualViewport) {
             window.visualViewport.addEventListener('resize', resize);
         }
 
-        /**
-         * 이차함수 일반형 수식 HTML 포맷터: y = (num/den)(x - p)² + q = ax² + bx + c
-         * 분수 계수(den > 1)는 세로 분수(.math-frac)로 깔끔하게 표시하며,
-         * b, c는 항상 정확한 정수 연산으로만 계산됩니다.
-         */
+        /* =====================================================================
+         * 4. 7구간 이차함수 출제, 타이머 UI & 고유 좌표 발판 배정 로직
+         * ===================================================================== */
         function formatQuadraticEquationHTML(num, den, p, q) {
             const b = (-2 * num * p) / den;
             const c = (num * p * p) / den + q;
@@ -1554,25 +2089,6 @@
             return `(${p}, ${q})`;
         }
 
-        function randInt(min, max) {
-            return Math.floor(Math.random() * (max - min + 1)) + min;
-        }
-
-        function pickRandom(arr) {
-            return arr[Math.floor(Math.random() * arr.length)];
-        }
-
-        function pickNonZeroInt(min, max) {
-            const list = [];
-            for (let v = min; v <= max; v++) {
-                if (v !== 0) list.push(v);
-            }
-            return pickRandom(list);
-        }
-
-        /**
-         * 현재 높이(m)에 대응하는 난이도 구간 인덱스(0 ~ 5) 반환
-         */
         function getDifficultyStageIndex(heightM) {
             for (let i = DIFFICULTY_STAGES.length - 1; i >= 0; i--) {
                 if (heightM >= DIFFICULTY_STAGES[i].minHeight) {
@@ -1590,62 +2106,65 @@
             if (labelEl) labelEl.innerText = `[주어진 이차함수 · ${st.levelTag}]`;
         }
 
-        /**
-         * 구간별(0~5) 수학적 조건에 맞는 이차함수 계수(num/den)와 정수 꼭짓점(p, q) 생성
-         */
+        function updateMissionTimerUI() {
+            const timerWrap = document.getElementById('mission-timer');
+            const timerTextEl = document.getElementById('timer-text');
+            const timerFillEl = document.getElementById('timer-fill');
+            const panelEl = document.getElementById('mission-panel');
+            if (!timerWrap || !timerTextEl || !timerFillEl || !panelEl) return;
+
+            if (missionTimeLimit <= 0) {
+                timerWrap.classList.remove('active', 'urgent');
+                panelEl.classList.remove('timer-danger');
+                return;
+            }
+
+            timerWrap.classList.add('active');
+            const clamped = Math.max(0, Math.min(missionTimeLimit, missionTimeLeft));
+            const pct = (clamped / missionTimeLimit) * 100;
+            timerFillEl.style.width = `${pct.toFixed(1)}%`;
+
+            const formatted = `${clamped.toFixed(1)}s`;
+            if (formatted !== lastDisplayedTimerText) {
+                lastDisplayedTimerText = formatted;
+                timerTextEl.innerText = formatted;
+            }
+
+            // 10초 제한인 7구간에서는 3.5초 이하, 그 외 구간(30초/20초)에서는 5.0초 이하일 때 긴급 경고 연출
+            const urgentThreshold = missionTimeLimit <= 10 ? 3.5 : 5.0;
+            const isUrgent = clamped <= urgentThreshold;
+            timerWrap.classList.toggle('urgent', isUrgent);
+            panelEl.classList.toggle('timer-danger', isUrgent);
+        }
+
         function rollProblemForStage(stageIdx) {
             if (stageIdx === 0) {
-                // 1구간 지상 (0~49m): a = 1, 일차항 없음 (p = 0 -> y = x² + q)
-                return {
-                    num: 1,
-                    den: 1,
-                    p: 0,
-                    q: randInt(-9, 9)
-                };
+                // 1구간 (0~49m 지상): 일차항 없음 y = x² + q
+                return { num: 1, den: 1, p: 0, q: randInt(-9, 9) };
             }
 
             if (stageIdx === 1) {
-                // 2구간 푸른 하늘 (50~99m): a = 1, 일차항 포함 기본 완전제곱식
-                return {
-                    num: 1,
-                    den: 1,
-                    p: pickNonZeroInt(-4, 4),
-                    q: randInt(-7, 7)
-                };
+                // 2구간 (50~99m 푸른 하늘): 기본 완전제곱식 a = 1
+                return { num: 1, den: 1, p: pickNonZeroInt(-4, 4), q: randInt(-7, 7) };
             }
 
             if (stageIdx === 2) {
-                // 3구간 노을 (100~199m): a = 1 또는 -1, 부호 묶기 연습 및 확장된 꼭짓점 범위
+                // 3구간 (100~199m 노을): a = +1, -1
                 if (Math.random() < 0.65) {
-                    return {
-                        num: -1,
-                        den: 1,
-                        p: pickNonZeroInt(-6, 6),
-                        q: randInt(-9, 9)
-                    };
+                    return { num: -1, den: 1, p: pickNonZeroInt(-6, 6), q: randInt(-9, 9) };
                 }
-                return {
-                    num: 1,
-                    den: 1,
-                    p: pickRandom([-6, -5, -4, -3, 3, 4, 5, 6]),
-                    q: randInt(-9, 9)
-                };
+                return { num: 1, den: 1, p: pickRandom([-6, -5, -4, -3, 3, 4, 5, 6]), q: randInt(-9, 9) };
             }
 
-            if (stageIdx === 3) {
-                // 4구간 밤하늘 (200~399m): a = ±2, ±3 다양한 정수 이차항 계수
+            if (stageIdx === 3 || stageIdx === 4) {
+                // 4구간 (200~299m 초저녁 밤) & 5구간 (300~399m 한밤중 + 30초 타이머): a = ±2, ±3
                 const num = pickRandom([-3, -2, 2, 3]);
                 const maxP = Math.abs(num) === 3 ? 4 : 5;
-                return {
-                    num,
-                    den: 1,
-                    p: pickNonZeroInt(-maxP, maxP),
-                    q: randInt(-9, 9)
-                };
+                return { num, den: 1, p: pickNonZeroInt(-maxP, maxP), q: randInt(-9, 9) };
             }
 
-            if (stageIdx === 4) {
-                // 5구간 우주 (400~999m): 고계수 정수(±3, ±4, ±5) + 기본 분수 계수(±1/2) 혼합
+            if (stageIdx === 5) {
+                // 6구간 (400~499m 우주 + 20초 타이머): 고계수 정수(±3, ±4, ±5) 및 분수(±1/2)
                 if (Math.random() < 0.40) {
                     return {
                         num: pickRandom([-1, 1]),
@@ -1659,16 +2178,10 @@
                 if (Math.abs(num) === 3) pPool = [-6, -5, -4, -3, 3, 4, 5, 6];
                 else if (Math.abs(num) === 4) pPool = [-4, -3, -2, -1, 1, 2, 3, 4];
                 else pPool = [-3, -2, -1, 1, 2, 3];
-
-                return {
-                    num,
-                    den: 1,
-                    p: pickRandom(pPool),
-                    q: randInt(-11, 11)
-                };
+                return { num, den: 1, p: pickRandom(pPool), q: randInt(-11, 11) };
             }
 
-            // 6구간 기하 공간 (1000m+): 다양한 유리수 계수(±1/2, ±3/2, ±1/3, ±2/3, ±1/4) + 대형 정수 계수(±4, ±5, ±6)
+            // 7구간 (500m+ 기하 공간 + 10초 타이머): 다양한 유리수 계수 + 대형 정수 계수
             if (Math.random() < 0.58) {
                 const fracPresets = [
                     { num: pickRandom([-1, 1]), den: 2, pPool: [-8, -6, -4, 4, 6, 8] },
@@ -1691,19 +2204,9 @@
             if (Math.abs(num) === 4) pPool = [-6, -5, -4, -3, 3, 4, 5, 6];
             else if (Math.abs(num) === 5) pPool = [-5, -4, -3, -2, 2, 3, 4, 5];
             else pPool = [-4, -3, -2, -1, 1, 2, 3, 4];
-
-            return {
-                num,
-                den: 1,
-                p: pickRandom(pPool),
-                q: randInt(-14, 14)
-            };
+            return { num, den: 1, p: pickRandom(pPool), q: randInt(-14, 14) };
         }
 
-        /**
-         * 구간별 대표 실수 유형을 저격하는 함정 좌표 목록 생성
-         * (좌표 다수결 꼼수를 막기 위해 정답과 p 또는 q를 공유하는 함정은 최대 1개만 허용)
-         */
         function selectMistakeDecoys(stageIdx, num, den, p, q, dom, globalUsedCoords) {
             const b = (-2 * num * p) / den;
             const c = (num * p * p) / den + q;
@@ -1716,7 +2219,6 @@
                 !globalUsedCoords.has(`${cand.p},${cand.q}`)
             );
 
-            // 1구간(p = 0): (0, -q), (q, 0), (-q, 0) 및 다른 (0, q')를 섞어 x좌표 0만 보고 찍는 꼼수 차단
             if (stageIdx === 0) {
                 const stage1Pool = [];
                 if (q !== 0) {
@@ -1725,9 +2227,8 @@
                     stage1Pool.push({ p: 0, q: 1 }, { p: 0, q: -1 }, { p: 1, q: 0 }, { p: -1, q: 0 });
                 }
                 const altQ = pickNonZeroInt(-8, 8);
-                if (altQ !== q && altQ !== -q) {
-                    stage1Pool.push({ p: 0, q: altQ });
-                }
+                if (altQ !== q && altQ !== -q) stage1Pool.push({ p: 0, q: altQ });
+
                 const picked = [];
                 const seen = new Set();
                 for (const mc of shuffleArray(stage1Pool)) {
@@ -1741,19 +2242,12 @@
                 return picked;
             }
 
-            // 2~6구간: Group A(정답과 한 좌표를 공유하는 부호/보정 실수) 최대 1개 + Group B(두 좌표 모두 다른 계수/분수 실수) 조합
-            const groupA = [];
-            groupA.push({ p: -p, q: q });
-            groupA.push({ p: p, q: -q });
-            if (num !== den) {
-                // 완전제곱식 밖으로 상수를 뺄 때 이차항 계수 a를 곱하지 않고 p²만 뺀 실수
-                groupA.push({ p: p, q: c - p * p });
-            } else {
-                // a = 1일 때 상수항 c를 그대로 꼭짓점 y좌표로 착각한 실수
-                groupA.push({ p: p, q: c });
-            }
+            const groupA = [
+                { p: -p, q: q },
+                { p: p, q: -q },
+                num !== den ? { p: p, q: c - p * p } : { p: p, q: c }
+            ];
             if (b % 2 === 0 && (-b / 2) !== p) {
-                // 일차항 계수를 a로 묶지 않고 절반만 취한 실수
                 groupA.push({ p: -b / 2, q: q });
             }
 
@@ -1777,7 +2271,7 @@
             if (stageIdx === 1) {
                 if (Math.random() > 0.75) return [];
                 maxCount = 1;
-            } else if (stageIdx === 2 || stageIdx === 3) {
+            } else if (stageIdx >= 2 && stageIdx <= 4) {
                 maxCount = 2;
             } else {
                 maxCount = 3;
@@ -1791,7 +2285,7 @@
                 if (!seen.has(key) && inDomainAndUnused(mc)) {
                     seen.add(key);
                     result.push(mc);
-                    break; // 다수결 역추적 방지를 위해 Group A에서는 최대 1개만 채택
+                    break;
                 }
             }
 
@@ -1808,17 +2302,6 @@
             return result;
         }
 
-        function shuffleArray(arr) {
-            for (let i = arr.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [arr[i], arr[j]] = [arr[j], arr[i]];
-            }
-            return arr;
-        }
-
-        /**
-         * 위상차 지그재그(Phase-Shifted Staggered) 방식으로 새 발판 층들을 위쪽으로 생성
-         */
         function generateLayersUpTo(countToCreate) {
             const { platW, platH, numPlatforms, minGap, margin } = getResponsiveLayerSpec();
             const usableW = Math.max(platW * numPlatforms, width - margin * 2);
@@ -1833,7 +2316,6 @@
                     : (155 + Math.random() * 17);
                 topGeneratedY -= gapY;
                 const layerId = nextLayerId++;
-
                 lastLayerPhase = (lastLayerPhase + 0.34 + Math.random() * 0.32) % 1;
 
                 const layerPlats = [];
@@ -1843,7 +2325,7 @@
                     const clampedX = Math.max(margin, Math.min(width - margin - platW, rawX));
 
                     layerPlats.push({
-                        layerId: layerId,
+                        layerId,
                         x: clampedX,
                         y: topGeneratedY,
                         w: platW,
@@ -1863,9 +2345,6 @@
             }
         }
 
-        /**
-         * 현재 기준 층(baseLayerId) 위쪽과 카메라 상단까지 충분한 층이 있도록 보장
-         */
         function ensureSufficientUpperLayers(baseLayerId) {
             let maxLayerId = 0;
             platforms.forEach(p => {
@@ -1889,27 +2368,27 @@
             const offsetMag = Math.min(150, maxReachL1 * 0.65);
             const targetCenter = originX + dirToCenter * offsetMag;
             chosen.x = Math.max(margin, Math.min(width - margin - chosen.w, targetCenter - chosen.w / 2));
-
             enforceLayerSpacing(layer1Plats, minGap, margin);
             return chosen;
         }
 
-        /**
-         * 새 이차함수 문제 출제 + 5구역 가중치 기반 정답 발판 선정 + 100% 고유 좌표 배정
-         */
         function setNextMission(basePlatform, isPenaltyReset = false) {
             const basePlat = basePlatform || player.currentPlatform;
             const baseLayerId = basePlat ? basePlat.layerId : 0;
 
             ensureSufficientUpperLayers(baseLayerId);
 
-            // 현재 최고 높이(m)와 동기화된 구간 난이도 확인
             currentStageIdx = getDifficultyStageIndex(maxHeight);
             updateStageBadge();
             const stageSpec = DIFFICULTY_STAGES[currentStageIdx];
             const dom = stageSpec.dom;
 
-            // 화면 내 이미 방문한 발판과 동일한 꼭짓점이 바로 재출제되지 않도록 회피 집합 구성
+            // 300m 이상(5~7구간) 구간별 차등 시간제한(30초 / 20초 / 10초) 세팅
+            missionTimeLimit = stageSpec.timeLimit || 0;
+            missionTimeLeft = missionTimeLimit;
+            lastDisplayedTimerText = '';
+            updateMissionTimerUI();
+
             const recentCoordSet = new Set();
             const visibleBottomY = Math.max(cameraY, cameraTargetY) + height + 200;
             platforms.forEach(plat => {
@@ -1921,24 +2400,23 @@
             let rolled = null;
             for (let attempt = 0; attempt < 40; attempt++) {
                 const cand = rollProblemForStage(currentStageIdx);
-                const isSameAsPrev = (cand.p === currentTarget.p && cand.q === currentTarget.q);
-                if (isSameAsPrev) continue;
+                if (cand.p === currentTarget.p && cand.q === currentTarget.q) continue;
                 if (attempt < 28 && recentCoordSet.has(`${cand.p},${cand.q}`)) continue;
                 rolled = cand;
                 break;
             }
-            if (!rolled) {
-                rolled = rollProblemForStage(currentStageIdx);
-            }
+            if (!rolled) rolled = rollProblemForStage(currentStageIdx);
 
             const { num, den, p, q } = rolled;
             const hadTarget = currentTarget.p !== null;
             const equationHtml = formatQuadraticEquationHTML(num, den, p, q);
             currentTarget = { num, den, p, q, equationHtml };
 
-            document.getElementById('mission-target').innerHTML = equationHtml;
+            const targetEl = document.getElementById('mission-target');
+            if (targetEl) targetEl.innerHTML = equationHtml;
+
             const panelEl = document.getElementById('mission-panel');
-            if (hadTarget) {
+            if (panelEl && hadTarget) {
                 panelEl.classList.remove('pop', 'reset-warn');
                 void panelEl.offsetWidth;
                 panelEl.classList.add(isPenaltyReset ? 'reset-warn' : 'pop');
@@ -1954,7 +2432,6 @@
             const overheadLimit = Math.min(78, maxReachL1 * 0.24);
             const farLimit = Math.min(185, maxReachL1 * 0.58);
 
-            const unvisitedAbove = [];
             const layer1All = [];
             const candidates = [];
 
@@ -1965,7 +2442,6 @@
                     plat.isAnswer = false;
                     plat.broken = false;
                     plat.color = '#ffffff';
-                    unvisitedAbove.push(plat);
 
                     const layerOffset = plat.layerId - baseLayerId;
                     if (layerOffset === 1) layer1All.push(plat);
@@ -1994,13 +2470,7 @@
                                 side = 'RIGHT';
                             }
 
-                            candidates.push({
-                                plat,
-                                dx,
-                                layerOffset,
-                                zone,
-                                side
-                            });
+                            candidates.push({ plat, dx, layerOffset, zone, side });
                         }
                     }
                 } else {
@@ -2029,10 +2499,7 @@
                 let totalWeight = 0;
                 const weightedList = candidates.map(cand => {
                     let w = baseZoneWeights[cand.zone];
-
-                    if (cand.zone === lastAnswerZone) {
-                        w *= 0.18;
-                    }
+                    if (cand.zone === lastAnswerZone) w *= 0.18;
 
                     const hasOppositeSide = (cand.side === 'LEFT' && hasRight) || (cand.side === 'RIGHT' && hasLeft);
                     if (cand.side !== 'CENTER' && cand.side === lastAnswerSide && sameSideStreak >= 2 && hasOppositeSide) {
@@ -2040,9 +2507,7 @@
                     }
 
                     w *= (cand.layerOffset === 1 ? 1.15 : 0.95);
-                    if (cand.layerOffset === lastAnswerLayerOffset) {
-                        w *= 0.72;
-                    }
+                    if (cand.layerOffset === lastAnswerLayerOffset) w *= 0.72;
 
                     totalWeight += w;
                     return { cand, weight: w };
@@ -2058,9 +2523,7 @@
                         }
                     }
                 }
-                if (!chosenMeta) {
-                    chosenMeta = weightedList[weightedList.length - 1].cand;
-                }
+                if (!chosenMeta) chosenMeta = weightedList[weightedList.length - 1].cand;
                 chosenAnswerPlat = chosenMeta.plat;
             } else if (layer1All.length > 0) {
                 chosenAnswerPlat = repositionFallbackPlatform(layer1All, originX, maxReachL1);
@@ -2089,8 +2552,8 @@
             }
 
             const globalUsedCoords = new Set(recentCoordSet);
-
             globalUsedCoords.add(`${p},${q}`);
+
             if (chosenAnswerPlat) {
                 chosenAnswerPlat.isAnswer = true;
                 chosenAnswerPlat.vertex = { p, q };
@@ -2098,21 +2561,10 @@
             }
 
             const reachableDecoys = shuffleArray(
-                candidates
-                    .map(c => c.plat)
-                    .filter(plat => plat !== chosenAnswerPlat)
+                candidates.map(c => c.plat).filter(plat => plat !== chosenAnswerPlat)
             );
 
-            // 구간별 맞춤형 오답 함정 발판 배정
-            const mistakeDecoys = selectMistakeDecoys(
-                currentStageIdx,
-                num,
-                den,
-                p,
-                q,
-                dom,
-                globalUsedCoords
-            );
+            const mistakeDecoys = selectMistakeDecoys(currentStageIdx, num, den, p, q, dom, globalUsedCoords);
             const assignedDecoyPlats = new Set();
             const decoyCount = Math.min(mistakeDecoys.length, reachableDecoys.length);
 
@@ -2148,12 +2600,8 @@
                 }
                 if (!unusedExtendedPool) {
                     unusedExtendedPool = [];
-                    const extPMin = dom.pMin - 2;
-                    const extPMax = dom.pMax + 2;
-                    const extQMin = dom.qMin - 3;
-                    const extQMax = dom.qMax + 3;
-                    for (let px = extPMin; px <= extPMax; px++) {
-                        for (let qy = extQMin; qy <= extQMax; qy++) {
+                    for (let px = dom.pMin - 2; px <= dom.pMax + 2; px++) {
+                        for (let qy = dom.qMin - 3; qy <= dom.qMax + 3; qy++) {
                             const key = `${px},${qy}`;
                             if (!globalUsedCoords.has(key)) {
                                 unusedExtendedPool.push({ p: px, q: qy, key });
@@ -2188,45 +2636,45 @@
             });
 
             const comboEl = document.getElementById('combo-badge');
-            if (combo >= 2) {
-                comboEl.innerText = `COMBO x${combo}`;
-                comboEl.classList.add('active');
-            } else {
-                comboEl.classList.remove('active');
-            }
-        }
-
-        /**
-         * 배경 구름 초기화 (showOnGround 속성으로 지상 0~49m에서는 소수의 구름만 표시)
-         */
-        function initClouds() {
-            clouds = [];
-            for (let i = 0; i < 12; i++) {
-                clouds.push({
-                    x: Math.random() * width,
-                    y: Math.random() * height,
-                    size: Math.random() * 0.55 + 0.45,
-                    speed: Math.random() * 0.42 + 0.16,
-                    showOnGround: i % 3 === 0
-                });
+            if (comboEl) {
+                if (combo >= 2) {
+                    comboEl.innerText = `COMBO x${combo}`;
+                    comboEl.classList.add('active');
+                } else {
+                    comboEl.classList.remove('active');
+                }
             }
         }
 
         function spawnFloatingText(x, y, text, color = '#ffeb3b', size = 22) {
             floatingTexts.push({
                 x: Math.max(68, Math.min(width - 68, x)),
-                y: y,
-                text: text,
-                color: color,
-                size: size,
+                y,
+                text,
+                color,
+                size,
                 vy: -1.55,
                 life: 1.0
             });
         }
 
-        /**
-         * 게임 초기화 및 시작
-         */
+        function createParticles(x, y, count, color) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x + (Math.random() - 0.5) * 26,
+                    y,
+                    vx: (Math.random() - 0.5) * 9,
+                    vy: (Math.random() - 1.1) * 8,
+                    life: 1.0,
+                    color,
+                    size: Math.random() * 5 + 2.5
+                });
+            }
+        }
+
+        /* =====================================================================
+         * 5. 게임 초기화, 메인 루프, 물리·충돌·시간초과 처리
+         * ===================================================================== */
         function initGame() {
             if (animationId) {
                 cancelAnimationFrame(animationId);
@@ -2243,7 +2691,12 @@
             currentStageIdx = 0;
             hearts = CONFIG.MAX_HEARTS;
             combo = 0;
+            timedCombo = 0;
             isGameOver = false;
+
+            missionTimeLimit = 0;
+            missionTimeLeft = 0;
+            lastDisplayedTimerText = '';
 
             cameraY = 0;
             shakeTimer = 0;
@@ -2263,17 +2716,25 @@
 
             resetControlStates();
 
-            document.getElementById('score').innerText = '0';
-            document.getElementById('max-height').innerText = '0';
-            document.getElementById('game-over-modal').classList.remove('show');
-            document.getElementById('tutorial-msg').style.display = 'block';
-            document.getElementById('charge-bar-container').style.display = 'none';
-            document.getElementById('charge-bar').style.width = '0%';
+            const scoreEl = document.getElementById('score');
+            const heightEl = document.getElementById('max-height');
+            const modalEl = document.getElementById('game-over-modal');
+            const tutEl = document.getElementById('tutorial-msg');
+            const chargeWrapEl = document.getElementById('charge-bar-container');
+            const chargeBarEl = document.getElementById('charge-bar');
+
+            if (scoreEl) scoreEl.innerText = '0';
+            if (heightEl) heightEl.innerText = '0';
+            if (modalEl) modalEl.classList.remove('show');
+            if (tutEl) tutEl.style.display = 'block';
+            if (chargeWrapEl) chargeWrapEl.style.display = 'none';
+            if (chargeBarEl) chargeBarEl.style.width = '0%';
+
             updateStageBadge();
             updateHudStats();
+            updateMissionTimerUI();
 
-            // 넓은 시작 안전 발판 (모바일 하단 조작 버튼과 절대 겹치지 않도록 높이 확보)
-            const startW = Math.min(600, width - 24);
+            const startW = Math.max(220, Math.min(600, width - 24));
             initialGroundY = getInitialGroundY();
             topGeneratedY = initialGroundY;
 
@@ -2282,18 +2743,17 @@
                 x: (width - startW) / 2,
                 y: initialGroundY,
                 w: startW,
-                h: width < 480 ? 38 : 44,
+                h: width < 480 ? 40 : 46,
                 vertex: null,
                 text: 'START AREA',
                 type: 'safe',
-                color: '#cbd5e1',
+                color: '#fdf6e7',
                 visited: true,
                 isAnswer: false,
                 broken: false
             };
             platforms.push(startPlatform);
 
-            // 슬라임 시작 상태 설정 (모바일 화면 폭에 맞춘 비율 적용)
             const slimeSize = width < 460 ? 42 : 48;
             player.w = slimeSize;
             player.h = slimeSize;
@@ -2309,12 +2769,11 @@
             player.currentPlatform = startPlatform;
             player.lastSafeX = player.x;
             player.respawnGuardTimer = 0;
+            player.happyTimer = 0;
 
-            // 초기 카메라 Y 정렬
             cameraY = computeCameraTargetForPlatform(startPlatform);
             cameraTargetY = cameraY;
 
-            // 6단계 배경 상태 및 지상/별/기하 공간 요소 초기화
             resetSkyState();
             initStars();
             initGroundScenery();
@@ -2328,10 +2787,6 @@
             animationId = requestAnimationFrame(loop);
         }
 
-        /**
-         * 모니터 주사율(60Hz / 120Hz / 144Hz / 240Hz 등)과 무관하게
-         * 모든 기기에서 동일한 게임 속도를 보장하는 델타타임(Delta Time) 메인 루프
-         */
         function loop(timestamp) {
             if (isGameOver) return;
 
@@ -2342,15 +2797,12 @@
             let elapsedMs = timestamp - lastFrameTime;
             lastFrameTime = timestamp;
 
-            // 탭 전환 복귀나 순간적인 프레임 드랍 시 물리 폭주 방지 (최대 50ms로 제한)
             if (elapsedMs < 0) elapsedMs = 0;
             if (elapsedMs > 50) elapsedMs = 50;
 
-            // 60Hz(16.667ms) 기준 1프레임을 dt = 1.0으로 환산
             const totalDt = elapsedMs / (1000 / 60);
 
             if (totalDt > 0) {
-                // 저주사율/프레임 드랍 환경에서도 발판 충돌이 뚫리지 않도록 서브스텝 분할 실행
                 const steps = Math.max(1, Math.ceil(totalDt));
                 const stepDt = totalDt / steps;
                 for (let s = 0; s < steps; s++) {
@@ -2363,7 +2815,7 @@
             animationId = requestAnimationFrame(loop);
         }
 
-        function landOnPlatform(p, impactVy) {
+        function landOnPlatform(p, impactVy, silentLand = false) {
             player.y = p.y - player.h;
             player.vy = 0;
             player.isGrounded = true;
@@ -2371,12 +2823,15 @@
             player.lastSafeX = player.x;
             cameraTargetY = computeCameraTargetForPlatform(p);
 
-            // 착지 즉시 높이(m)와 배경 구간 단계를 먼저 갱신하여 직후 출제되는 문제 난이도에 즉시 반영
             const climbedPx = Math.max(0, initialGroundY - p.y);
             const currentM = Math.floor(climbedPx / 35);
+            let enteredNewStage = false;
+
             if (currentM > maxHeight) {
                 maxHeight = currentM;
-                document.getElementById('max-height').innerText = maxHeight;
+                const heightEl = document.getElementById('max-height');
+                if (heightEl) heightEl.innerText = maxHeight;
+
                 const heroEl = document.getElementById('height-hero');
                 if (heroEl) {
                     heroEl.classList.remove('bump');
@@ -2385,32 +2840,50 @@
                     setTimeout(() => heroEl.classList.remove('bump'), 200);
                 }
 
+                const prevStage = currentStageIdx;
                 const nextStage = getDifficultyStageIndex(maxHeight);
-                if (nextStage > currentStageIdx) {
+                if (nextStage > prevStage) {
+                    enteredNewStage = true;
                     currentStageIdx = nextStage;
                     updateStageBadge();
                     const stInfo = DIFFICULTY_STAGES[currentStageIdx];
-                    spawnFloatingText(
-                        player.x + player.w / 2,
-                        p.y - 68,
-                        `${stInfo.badge} 진입! (${stInfo.levelTag})`,
-                        '#80d8ff',
-                        21
-                    );
+
+                    // 시간제한이 있는 구간(5구간 30초 / 6구간 20초 / 7구간 10초) 진입 시 해당 제한시간을 명확히 안내
+                    if (stInfo.timeLimit > 0) {
+                        const toastColor = stInfo.timeLimit <= 10 ? '#fda4af' : '#ff9e80';
+                        spawnFloatingText(
+                            player.x + player.w / 2,
+                            p.y - 68,
+                            `${stInfo.badge} 진입! (제한시간 ${stInfo.timeLimit}초!)`,
+                            toastColor,
+                            21
+                        );
+                    } else {
+                        spawnFloatingText(
+                            player.x + player.w / 2,
+                            p.y - 68,
+                            `${stInfo.badge} 진입! (${stInfo.levelTag})`,
+                            '#80d8ff',
+                            21
+                        );
+                    }
+                    SoundEngine.playSparkle(false);
                 }
             }
 
+            if (impactVy > 2.5 && !silentLand) {
+                SoundEngine.playLand(impactVy);
+            }
+
             if (impactVy > 5) {
-                player.squash = 1.38;
-                player.stretch = 0.62;
+                player.squash = 1.36;
+                player.stretch = 0.64;
                 createParticles(player.x + player.w / 2, player.y + player.h, 6, '#ffffff');
             }
+            return enteredNewStage;
         }
 
-        /**
-         * 오답 발판 추락 또는 실족 시 직전 안전 발판(제자리)으로 복귀 처리
-         */
-        function respawnAtLastPlatform(shouldResetMission = true) {
+        function respawnAtLastPlatform(shouldResetMission = true, customToastText = null) {
             let targetPlat = player.currentPlatform;
             if (!targetPlat || targetPlat.broken) {
                 const safePlats = platforms.filter(p => (p.type === 'safe' || p.visited) && !p.broken);
@@ -2419,12 +2892,18 @@
             }
             if (!targetPlat) return;
 
+            isCharging = false;
+            chargePower = 0;
+            const chargeWrapEl = document.getElementById('charge-bar-container');
+            if (chargeWrapEl) chargeWrapEl.style.display = 'none';
+
             player.isStunned = false;
             player.vy = 0;
             player.vx = 0;
             player.isGrounded = true;
             player.currentPlatform = targetPlat;
             player.respawnGuardTimer = 14;
+            player.happyTimer = 0;
 
             if (targetPlat.type === 'safe') {
                 const minX = targetPlat.x + 12;
@@ -2440,7 +2919,6 @@
 
             cameraTargetY = computeCameraTargetForPlatform(targetPlat);
 
-            // 위쪽 부서진 발판 복구 및 새 이차함수 출제 (소거법 방지)
             platforms.forEach(plat => {
                 if (!plat.visited && plat.layerId > targetPlat.layerId) {
                     plat.broken = false;
@@ -2450,23 +2928,70 @@
 
             if (shouldResetMission) {
                 setNextMission(targetPlat, true);
+            } else {
+                const stageSpec = DIFFICULTY_STAGES[getDifficultyStageIndex(maxHeight)];
+                missionTimeLimit = stageSpec.timeLimit || 0;
+                missionTimeLeft = missionTimeLimit;
+                lastDisplayedTimerText = '';
+                updateMissionTimerUI();
             }
 
             createParticles(player.x + player.w / 2, player.y + player.h / 2, 16, '#80d8ff');
             spawnFloatingText(
                 player.x + player.w / 2,
                 player.y - 20,
-                '제자리 복귀! 새 이차함수 출제',
+                customToastText || '제자리 복귀! 새 이차함수 출제',
                 '#7dd3fc',
                 19
             );
         }
 
-        /**
-         * 경과 시간(dt: 60Hz 기준 1.0) 기반 물리, 충돌, 제자리 복귀 및 카메라 업데이트
-         */
+        function handleMissionTimeout() {
+            if (isGameOver) return;
+
+            if (isCharging) {
+                isCharging = false;
+                chargePower = 0;
+                const chargeWrapEl = document.getElementById('charge-bar-container');
+                if (chargeWrapEl) chargeWrapEl.style.display = 'none';
+            }
+
+            hearts -= 1;
+            combo = 0;
+            timedCombo = 0;
+            player.happyTimer = 0;
+            shakeTimer = 14;
+            shakeMag = 7;
+            createParticles(player.x + player.w / 2, player.y + player.h / 2, 22, '#ef5350');
+            SoundEngine.playSoftOops();
+            updateHudStats();
+
+            if (hearts <= 0) {
+                gameOver('제한 시간을 초과했습니다!');
+                return;
+            }
+
+            respawnAtLastPlatform(true, '시간 초과! ♥-1 (새 문제 출제)');
+        }
+
         function update(dt = 1) {
-            // 1. 좌우 이동 (주사율에 관계없이 동일한 가속·마찰 곡선 및 이동 거리를 보장하는 해석적 적분)
+            if (player.happyTimer > 0) {
+                player.happyTimer = Math.max(0, player.happyTimer - dt);
+            }
+
+            // 0. 300m 이상(5~7구간) 차등 제한시간(30초/20초/10초) 카운트다운
+            if (missionTimeLimit > 0 && !isGameOver && !player.isStunned) {
+                missionTimeLeft -= dt / 60;
+                if (missionTimeLeft <= 0) {
+                    missionTimeLeft = 0;
+                    updateMissionTimerUI();
+                    handleMissionTimeout();
+                    return;
+                }
+                updateMissionTimerUI();
+            }
+
+            // 1. 좌우 이동 (주사율 독립 해석적 적분)
             const moveAccel = width < 480 ? 0.92 : CONFIG.MOVE_ACCEL;
             if (player.respawnGuardTimer > 0) {
                 player.respawnGuardTimer = Math.max(0, player.respawnGuardTimer - dt);
@@ -2487,7 +3012,6 @@
                 player.vx = nextVx;
             }
 
-            // 좌우 화면 연결 (Horizontal wrap-around)
             if (player.x + player.w < 0) {
                 player.x = width;
             } else if (player.x > width) {
@@ -2498,7 +3022,8 @@
             if (isCharging) {
                 chargePower = Math.min(CONFIG.MAX_CHARGE, chargePower + CONFIG.CHARGE_SPEED * dt);
                 const pct = (chargePower / CONFIG.MAX_CHARGE) * 100;
-                document.getElementById('charge-bar').style.width = `${pct}%`;
+                const barEl = document.getElementById('charge-bar');
+                if (barEl) barEl.style.width = `${pct}%`;
 
                 const ratio = chargePower / CONFIG.MAX_CHARGE;
                 player.squash = 1.0 + ratio * 0.36;
@@ -2509,13 +3034,13 @@
                 player.stretch += (1.0 - player.stretch) * recoverRate;
             }
 
-            // 3. 중력 적용 (사다리꼴 등가속도 적분으로 모든 주사율에서 동일한 점프 최고 높이 보장)
+            // 3. 중력 적용
             const prevY = player.y;
             const nextVy = player.vy + CONFIG.GRAVITY * dt;
             player.y += (player.vy + nextVy) * 0.5 * dt;
             player.vy = nextVy;
 
-            // 4. 하강 중(player.vy > 0) 발판 착지 및 오답 함정 판정
+            // 4. 하강 중 발판 착지 및 오답 함정 판정
             player.isGrounded = false;
 
             if (player.vy > 0) {
@@ -2532,15 +3057,13 @@
                         if (prevBottom <= p.y + 15 && currBottom >= p.y) {
                             const impactVy = player.vy;
 
-                            // (1) 안전 지대 또는 이미 방문 완료한 발판 착지
                             if (p.type === 'safe' || p.visited) {
-                                // 스턴 추락 중에는 직전 발판보다 아래 층 발판을 밟기 전에 제자리 복귀가 우선 처리됨
                                 if (player.isStunned && player.currentPlatform && p.layerId < player.currentPlatform.layerId) {
                                     respawnAtLastPlatform(true);
                                     break;
                                 }
 
-                                landOnPlatform(p, impactVy);
+                                landOnPlatform(p, impactVy, false);
 
                                 if (player.isStunned) {
                                     player.isStunned = false;
@@ -2562,10 +3085,7 @@
                                 break;
                             }
 
-                            // (2) 기절 상태로 낙하 중일 때는 미방문 발판 통과
-                            if (player.isStunned) {
-                                continue;
-                            }
+                            if (player.isStunned) continue;
 
                             const isStrictCorrect = Boolean(
                                 p.isAnswer &&
@@ -2575,14 +3095,30 @@
                             );
 
                             if (isStrictCorrect) {
-                                // [정답 발판 착지! +100점]
-                                landOnPlatform(p, impactVy);
+                                // 현재 문제가 시간제한 구간(300m 이상) 문제였는지 기록 후 착지 처리
+                                const wasTimedMission = (missionTimeLimit > 0 || maxHeight >= 300);
+                                const stageChanged = landOnPlatform(p, impactVy, true);
                                 p.visited = true;
                                 p.color = '#fef08a';
+                                player.happyTimer = 52;
 
                                 score += 100;
                                 combo += 1;
-                                document.getElementById('score').innerText = score;
+
+                                // 300m 이상(시간제한 활성 구간)에서만 하트 회복용 10연속 카운터 누적
+                                if (wasTimedMission || maxHeight >= 300) {
+                                    timedCombo += 1;
+                                } else {
+                                    timedCombo = 0;
+                                }
+
+                                const scoreEl = document.getElementById('score');
+                                if (scoreEl) scoreEl.innerText = score;
+
+                                SoundEngine.playLand(impactVy * 0.7);
+                                if (!stageChanged) {
+                                    SoundEngine.playCorrect(combo);
+                                }
 
                                 createParticles(p.x + p.w / 2, p.y, 24, '#fde047');
                                 spawnFloatingText(
@@ -2593,14 +3129,15 @@
                                     21
                                 );
 
-                                // 5콤보마다 하트 회복 (최대 3개)
-                                if (combo > 0 && combo % 5 === 0 && hearts < CONFIG.MAX_HEARTS) {
+                                // 300m 이상 구간에서 10연속 정답 달성 시 하트 +1 회복 (199m~299m 이하에서는 회복 없음)
+                                if (maxHeight >= 300 && timedCombo > 0 && timedCombo % 10 === 0 && hearts < CONFIG.MAX_HEARTS) {
                                     hearts += 1;
+                                    SoundEngine.playSparkle(true);
                                     createParticles(player.x + player.w / 2, player.y, 18, '#fb7185');
                                     spawnFloatingText(
                                         player.x + player.w / 2,
                                         player.y - 40,
-                                        '5 COMBO 보너스! ♥ +1',
+                                        '10 COMBO 보너스! ♥ +1',
                                         '#fda4af',
                                         22
                                     );
@@ -2611,7 +3148,6 @@
                                 ensureSufficientUpperLayers(p.layerId);
                                 break;
                             } else {
-                                // [오답 발판 밟음 -> 하트 1 감소 후 직전 발판(제자리) 복귀 예정]
                                 p.broken = true;
                                 p.color = '#ef5350';
                                 createParticles(p.x + p.w / 2, p.y + p.h / 2, 22, '#ef5350');
@@ -2620,8 +3156,11 @@
 
                                 hearts -= 1;
                                 combo = 0;
+                                timedCombo = 0;
+                                player.happyTimer = 0;
                                 player.isStunned = true;
                                 player.vy = Math.max(player.vy, 2);
+                                SoundEngine.playSoftOops();
                                 updateHudStats();
 
                                 if (hearts <= 0) {
@@ -2642,12 +3181,12 @@
                 }
             }
 
-            // 5. 오답 스턴 상태에서 직전 발판 높이 아래로 떨어지면 즉시 제자리로 복귀 (추가 하트 차감 없음)
+            // 5. 오답 스턴 상태에서 직전 발판 아래로 떨어지면 즉시 제자리 복귀
             if (player.isStunned && player.currentPlatform && player.y > player.currentPlatform.y + 150) {
                 respawnAtLastPlatform(true);
             }
 
-            // 6. 카메라 Y 부드러운 이동
+            // 6. 카메라 Y 보간
             const camDiff = cameraTargetY - cameraY;
             if (Math.abs(camDiff) > 0.4) {
                 const camRate = 1 - Math.pow(1 - 0.14, dt);
@@ -2661,17 +3200,19 @@
                 shakeTimer = Math.max(0, shakeTimer - dt);
             }
 
-            // 7. 높이에 따른 6단계 배경 하늘 상태 보간 업데이트
+            // 7. 7구간 하늘 배경 보간
             updateSkyState(dt);
 
             // 8. 화면 하단 추락 처리
             if (player.y > Math.max(cameraY, cameraTargetY) + height + 60) {
                 if (player.isStunned) {
-                    // 이미 오답 발판에서 하트 1개가 차감된 상태이므로 바로 제자리 복귀
                     respawnAtLastPlatform(true);
                 } else {
                     hearts -= 1;
                     combo = 0;
+                    timedCombo = 0;
+                    player.happyTimer = 0;
+                    SoundEngine.playSoftOops();
                     updateHudStats();
                     if (hearts <= 0) {
                         gameOver('하트를 모두 소진했습니다!');
@@ -2688,18 +3229,32 @@
                 c.x += c.speed * dt;
                 if (c.x - 110 > width) c.x = -120;
             });
-            updateParticles(dt);
-            updateFloatingTexts(dt);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx * dt;
+                const nVy = pt.vy + 0.22 * dt;
+                pt.y += (pt.vy + nVy) * 0.5 * dt;
+                pt.vy = nVy;
+                pt.life -= 0.03 * dt;
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.life -= 0.022 * dt;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
         }
 
-        /**
-         * 화면 전체 렌더링 (고해상도 모바일 Retina DPR 대응)
-         */
+        /* =====================================================================
+         * 6. 렌더링 시스템 (7구간 배경 + 초원 성소 START AREA + 모찌 슬라임)
+         * ===================================================================== */
         function draw() {
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, width, height);
 
-            // 6단계 고도별 하늘 및 배경 월드 렌더링
             drawSkyBackground();
 
             ctx.save();
@@ -2723,9 +3278,6 @@
             ctx.restore();
         }
 
-        /**
-         * 지상(0~49m)용 활엽수/침엽수 스타일 트리 렌더링
-         */
         function drawStylizedTree(x, rootY, tree, now, alpha) {
             const s = tree.scale;
             const sway = Math.sin(now * tree.swaySpeed + tree.swayPhase) * tree.swayAmp * s;
@@ -2752,21 +3304,21 @@
 
                 ctx.fillStyle = pal.dark;
                 ctx.beginPath();
-                ctx.arc(cx + 10 * s, cy + 5 * s, 21 * s, 0, Math.PI * 2);
-                ctx.arc(cx - 12 * s, cy + 6 * s, 19 * s, 0, Math.PI * 2);
+                ctx.arc(cx + 10 * s, cy + 5 * s, Math.max(1, 21 * s), 0, Math.PI * 2);
+                ctx.arc(cx - 12 * s, cy + 6 * s, Math.max(1, 19 * s), 0, Math.PI * 2);
                 ctx.fill();
 
                 ctx.fillStyle = pal.main;
                 ctx.beginPath();
-                ctx.arc(cx, cy - 5 * s, 25 * s, 0, Math.PI * 2);
-                ctx.arc(cx - 13 * s, cy + 3 * s, 18 * s, 0, Math.PI * 2);
-                ctx.arc(cx + 13 * s, cy + 3 * s, 18 * s, 0, Math.PI * 2);
+                ctx.arc(cx, cy - 5 * s, Math.max(1, 25 * s), 0, Math.PI * 2);
+                ctx.arc(cx - 13 * s, cy + 3 * s, Math.max(1, 18 * s), 0, Math.PI * 2);
+                ctx.arc(cx + 13 * s, cy + 3 * s, Math.max(1, 18 * s), 0, Math.PI * 2);
                 ctx.fill();
 
                 ctx.fillStyle = pal.light;
                 ctx.beginPath();
-                ctx.arc(cx - 6 * s, cy - 11 * s, 14 * s, 0, Math.PI * 2);
-                ctx.arc(cx + 6 * s, cy - 7 * s, 10 * s, 0, Math.PI * 2);
+                ctx.arc(cx - 6 * s, cy - 11 * s, Math.max(1, 14 * s), 0, Math.PI * 2);
+                ctx.arc(cx + 6 * s, cy - 7 * s, Math.max(1, 10 * s), 0, Math.PI * 2);
                 ctx.fill();
             } else {
                 const trunkH = 22 * s;
@@ -2813,18 +3365,16 @@
             ctx.restore();
         }
 
-        /**
-         * 1구간 지상(0~49m): 원경 산맥, 초원 언덕 2겹, 숲 나무, 들꽃, 햇살 홀씨 렌더링
-         */
         function drawGroundScenery(ga, now) {
             const camUp = Math.max(0, -cameraY);
             const steps = 32;
 
             ctx.save();
 
+            const sunRayR = Math.max(20, Math.max(width, height) * 0.65);
             const sunRayGrad = ctx.createRadialGradient(
                 width * 0.18, height * 0.08, 10,
-                width * 0.18, height * 0.08, Math.max(width, height) * 0.65
+                width * 0.18, height * 0.08, sunRayR
             );
             sunRayGrad.addColorStop(0, `rgba(255, 252, 224, ${(0.36 * ga).toFixed(3)})`);
             sunRayGrad.addColorStop(0.45, `rgba(255, 248, 205, ${(0.14 * ga).toFixed(3)})`);
@@ -2915,7 +3465,7 @@
                         ctx.globalAlpha = 0.82 * ga;
                         ctx.fillStyle = fl.color;
                         ctx.beginPath();
-                        ctx.arc(fl.nx * width, fy, fl.size, 0, Math.PI * 2);
+                        ctx.arc(fl.nx * width, fy, Math.max(0.5, fl.size), 0, Math.PI * 2);
                         ctx.fill();
                     }
                 });
@@ -2930,7 +3480,7 @@
                 ctx.globalAlpha = 0.42 * ga * pulse;
                 ctx.fillStyle = '#fffde7';
                 ctx.beginPath();
-                ctx.arc(mx, my, m.size, 0, Math.PI * 2);
+                ctx.arc(mx, my, Math.max(0.5, m.size), 0, Math.PI * 2);
                 ctx.fill();
             });
             ctx.globalAlpha = 1.0;
@@ -2956,22 +3506,20 @@
         }
 
         function drawRegularPolygon(cx, cy, radius, sides, rotation) {
+            const r = Math.max(1, radius);
             ctx.beginPath();
             for (let i = 0; i < sides; i++) {
                 const ang = rotation + (i * Math.PI * 2) / sides;
-                const px = cx + Math.cos(ang) * radius;
-                const py = cy + Math.sin(ang) * radius;
+                const px = cx + Math.cos(ang) * r;
+                const py = cy + Math.sin(ang) * r;
                 if (i === 0) ctx.moveTo(px, py);
                 else ctx.lineTo(px, py);
             }
             ctx.closePath();
         }
 
-        /**
-         * 5구간 심우주(400~999m): 은하수 성단 띠, 안드로메다형 나선 은하, 밤그림자 고리 행성과 얼음 위성, 유성
-         */
         function drawDeepSpaceScene(sa, now) {
-            const diag = Math.hypot(width, height);
+            const diag = Math.max(100, Math.hypot(width, height));
             const wrapSpanY = (ratio, factor, pad) => {
                 const span = height + pad * 2;
                 return (((height * ratio - cameraY * factor) % span) + span) % span - pad;
@@ -2979,13 +3527,12 @@
 
             ctx.save();
 
-            // 1) 대각선 은하수 성운 띠 및 미세 성단 입자
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
             ctx.translate(width * 0.5, height * 0.48);
             ctx.rotate(-0.46);
 
-            const bandHalfH = height * 0.19;
+            const bandHalfH = Math.max(20, height * 0.19);
             const mwGrad = ctx.createLinearGradient(0, -bandHalfH, 0, bandHalfH);
             mwGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
             mwGrad.addColorStop(0.28, `rgba(48, 68, 145, ${(0.09 * sa).toFixed(3)})`);
@@ -3001,18 +3548,17 @@
                 ctx.globalAlpha = d.alpha * sa;
                 ctx.fillStyle = d.tint;
                 ctx.beginPath();
-                ctx.arc(dx, dy, d.size, 0, Math.PI * 2);
+                ctx.arc(dx, dy, Math.max(0.4, d.size), 0, Math.PI * 2);
                 ctx.fill();
             });
             ctx.restore();
 
-            // 2) 국소 심우주 성운 구름
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
 
             const neb1Y = wrapSpanY(0.32, 0.025, 180);
-            const neb1R = Math.max(width, height) * 0.32;
-            const nebGrad1 = ctx.createRadialGradient(width * 0.24, neb1Y, 6, width * 0.24, neb1Y, neb1R);
+            const neb1R = Math.max(20, Math.max(width, height) * 0.32);
+            const nebGrad1 = ctx.createRadialGradient(width * 0.24, neb1Y, 4, width * 0.24, neb1Y, neb1R);
             nebGrad1.addColorStop(0, `rgba(168, 52, 138, ${(0.15 * sa).toFixed(3)})`);
             nebGrad1.addColorStop(0.45, `rgba(76, 29, 149, ${(0.08 * sa).toFixed(3)})`);
             nebGrad1.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -3022,8 +3568,8 @@
             ctx.fill();
 
             const neb2Y = wrapSpanY(0.70, 0.038, 180);
-            const neb2R = Math.max(width, height) * 0.30;
-            const nebGrad2 = ctx.createRadialGradient(width * 0.76, neb2Y, 6, width * 0.76, neb2Y, neb2R);
+            const neb2R = Math.max(20, Math.max(width, height) * 0.30);
+            const nebGrad2 = ctx.createRadialGradient(width * 0.76, neb2Y, 4, width * 0.76, neb2Y, neb2R);
             nebGrad2.addColorStop(0, `rgba(20, 158, 195, ${(0.14 * sa).toFixed(3)})`);
             nebGrad2.addColorStop(0.5, `rgba(22, 42, 118, ${(0.07 * sa).toFixed(3)})`);
             nebGrad2.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -3033,10 +3579,10 @@
             ctx.fill();
             ctx.restore();
 
-            // 3) 원경 안드로메다형 나선 은하
+            // 원경 안드로메다형 나선 은하
             const galX = width * 0.79;
             const galY = wrapSpanY(0.23, 0.032, 140);
-            const galR = Math.max(30, Math.min(48, width * 0.048));
+            const galR = Math.max(28, Math.min(48, width * 0.048));
 
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
@@ -3074,7 +3620,7 @@
             }
             ctx.restore();
 
-            const coreG = ctx.createRadialGradient(0, 0, 0, 0, 0, galR * 0.35);
+            const coreG = ctx.createRadialGradient(0, 0, 0.5, 0, 0, galR * 0.35);
             coreG.addColorStop(0, `rgba(255, 252, 235, ${(0.92 * sa).toFixed(3)})`);
             coreG.addColorStop(1, 'rgba(255, 220, 165, 0)');
             ctx.fillStyle = coreG;
@@ -3083,7 +3629,7 @@
             ctx.fill();
             ctx.restore();
 
-            // 4) 밤그림자가 드리운 이중 고리 행성과 얼음 위성
+            // 이중 고리 행성과 얼음 위성
             const planetX = width * 0.22;
             const planetY = wrapSpanY(0.30, 0.052, 180);
             const pR = Math.max(24, Math.min(38, width * 0.04));
@@ -3156,10 +3702,9 @@
             ctx.beginPath();
             ctx.arc(mx, my, moonR, 0, Math.PI * 2);
             ctx.fill();
-
             ctx.restore();
 
-            // 5) 심우주 유성
+            // 심우주 유성
             const cycle = (now * 0.00022) % 1;
             if (cycle < 0.16) {
                 const prog = cycle / 0.16;
@@ -3184,16 +3729,12 @@
             ctx.restore();
         }
 
-        /**
-         * 6구간 형이상학적 기하 공간(1000m+): 아스트롤라베 궤도, 이차함수 포물선, 3D 발광 다면체 크리스탈
-         */
         function drawGeometricRealm(ga, now) {
             const camUp = Math.max(0, -cameraY);
 
             const strokeLuminous = (r, g, b, alpha, coreW, glowMul = 5.0) => {
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
-
                 ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(alpha * 0.14).toFixed(3)})`;
                 ctx.lineWidth = coreW * glowMul;
                 ctx.stroke();
@@ -3202,10 +3743,7 @@
                 ctx.lineWidth = coreW * 2.2;
                 ctx.stroke();
 
-                const cr = Math.min(255, r + 55);
-                const cg = Math.min(255, g + 55);
-                const cb = Math.min(255, b + 55);
-                ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${Math.min(1, alpha * 0.95).toFixed(3)})`;
+                ctx.strokeStyle = `rgba(${Math.min(255, r + 55)}, ${Math.min(255, g + 55)}, ${Math.min(255, b + 55)}, ${Math.min(1, alpha * 0.95).toFixed(3)})`;
                 ctx.lineWidth = coreW;
                 ctx.stroke();
             };
@@ -3216,7 +3754,7 @@
             const pulse = 0.86 + 0.14 * Math.sin(now * 0.0011);
             const centerX = width * 0.5;
             const centerY = height * 0.38;
-            const baseR = Math.min(width, height) * 0.25;
+            const baseR = Math.max(40, Math.min(width, height) * 0.25);
 
             const coreHalo = ctx.createRadialGradient(centerX, centerY, 4, centerX, centerY, baseR * 1.15);
             coreHalo.addColorStop(0, `rgba(110, 235, 255, ${(0.09 * ga * pulse).toFixed(3)})`);
@@ -3227,7 +3765,6 @@
             ctx.arc(centerX, centerY, baseR * 1.15, 0, Math.PI * 2);
             ctx.fill();
 
-            // 발광 이차함수 포물선 아치 & 꼭짓점 다이아몬드
             const archSpan = height + 320;
             for (let i = 0; i < 3; i++) {
                 const rawArchY = ((height * (0.24 + i * 0.31) + camUp * 0.02) % archSpan + archSpan) % archSpan - 120;
@@ -3241,7 +3778,7 @@
                 ctx.quadraticCurveTo(centerX, rawArchY - ctrlOffsetY * 0.5, centerX + archSpread, rawArchY + ctrlOffsetY * 0.5);
                 strokeLuminous(col[0], col[1], col[2], 0.36 * ga, 1.2, 4.6);
 
-                const vGlow = ctx.createRadialGradient(centerX, rawArchY, 0, centerX, rawArchY, 13);
+                const vGlow = ctx.createRadialGradient(centerX, rawArchY, 0.5, centerX, rawArchY, 13);
                 vGlow.addColorStop(0, `rgba(255, 250, 220, ${(0.78 * ga).toFixed(3)})`);
                 vGlow.addColorStop(0.45, `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(0.30 * ga).toFixed(3)})`);
                 vGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -3260,7 +3797,6 @@
                 ctx.fill();
             }
 
-            // 천상의 발광 아스트롤라베 성소 링
             const rotSlow = now * 0.00018;
             const rotReverse = -now * 0.00014;
 
@@ -3282,7 +3818,7 @@
             drawRegularPolygon(0, 0, baseR, 3, rotSlow + Math.PI / 3);
             strokeLuminous(255, 222, 135, 0.46 * ga, 1.15, 4.5);
 
-            const innerR = baseR * 0.58;
+            const innerR = Math.max(20, baseR * 0.58);
             ctx.beginPath();
             ctx.arc(0, 0, innerR, 0, Math.PI * 2);
             strokeLuminous(105, 242, 255, 0.50 * ga, 1.2, 4.6);
@@ -3296,7 +3832,7 @@
                 const ang = rotSlow + (k * Math.PI) / 3;
                 const nx = Math.cos(ang) * baseR;
                 const ny = Math.sin(ang) * baseR;
-                const nGlow = ctx.createRadialGradient(nx, ny, 0, nx, ny, 9);
+                const nGlow = ctx.createRadialGradient(nx, ny, 0.5, nx, ny, 9);
                 nGlow.addColorStop(0, `rgba(255, 250, 220, ${(0.88 * ga).toFixed(3)})`);
                 nGlow.addColorStop(0.45, `rgba(255, 215, 120, ${(0.36 * ga).toFixed(3)})`);
                 nGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -3306,7 +3842,7 @@
                 ctx.fill();
             }
 
-            const starGlow = ctx.createRadialGradient(0, 0, 0, 0, 0, 22);
+            const starGlow = ctx.createRadialGradient(0, 0, 0.5, 0, 0, 22);
             starGlow.addColorStop(0, `rgba(255, 252, 235, ${(0.82 * ga * pulse).toFixed(3)})`);
             starGlow.addColorStop(0.4, `rgba(115, 245, 255, ${(0.34 * ga * pulse).toFixed(3)})`);
             starGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -3327,10 +3863,8 @@
             ctx.lineTo(-2.8, -2.8);
             ctx.closePath();
             ctx.fill();
-
             ctx.restore();
 
-            // 3D 자전 다면체 크리스탈
             const spanShape = height + 180;
             geoShapes.forEach(sh => {
                 const sx = sh.nx * width + Math.sin(now * 0.0006 + sh.bobPhase) * 10;
@@ -3342,12 +3876,12 @@
                 const rz = sh.rz + now * sh.vrz;
                 const [sr, sg, sb] = sh.stroke;
 
-                const shHalo = ctx.createRadialGradient(sx, sy, 2, sx, sy, sh.radius * 1.75);
+                const shHalo = ctx.createRadialGradient(sx, sy, 2, sx, sy, Math.max(10, sh.radius * 1.75));
                 shHalo.addColorStop(0, `rgba(${sr}, ${sg}, ${sb}, ${(0.12 * ga).toFixed(3)})`);
                 shHalo.addColorStop(1, 'rgba(0, 0, 0, 0)');
                 ctx.fillStyle = shHalo;
                 ctx.beginPath();
-                ctx.arc(sx, sy, sh.radius * 1.75, 0, Math.PI * 2);
+                ctx.arc(sx, sy, Math.max(10, sh.radius * 1.75), 0, Math.PI * 2);
                 ctx.fill();
 
                 const projected = sh.geom.vertices.map((v, vIdx) => {
@@ -3358,7 +3892,7 @@
                     }
                     const [x3, y3, z3] = rotatePoint3D(src, rx, ry, rz);
                     const persp = 3.4 / (3.4 - z3 * 0.55);
-                    return [sx + x3 * sh.radius * persp, sy + y3 * sh.radius * persp, z3];
+                    return [sx + x3 * sh.radius * persp, sy + y3 * sh.radius * persp];
                 });
 
                 const [fr, fg, fb] = sh.fill;
@@ -3394,16 +3928,15 @@
                 });
             });
 
-            // 발광 마름모 빛 입자
             geoMotes.forEach(m => {
                 const mx = m.nx * width + Math.sin(now * 0.001 + m.phase) * 12;
                 const my = (((m.ny * height - now * m.speedY - cameraY * 0.03) % height) + height) % height;
                 const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(now * 0.0022 + m.phase));
-                const r = m.size;
+                const r = Math.max(1, m.size);
                 const [mr, mg, mb] = m.rgb;
                 const a = 0.78 * ga * twinkle;
 
-                const mGlow = ctx.createRadialGradient(mx, my, 0, mx, my, r * 3.4);
+                const mGlow = ctx.createRadialGradient(mx, my, 0.3, mx, my, r * 3.4);
                 mGlow.addColorStop(0, `rgba(${mr}, ${mg}, ${mb}, ${(a * 0.55).toFixed(3)})`);
                 mGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
                 ctx.fillStyle = mGlow;
@@ -3424,9 +3957,6 @@
             ctx.restore();
         }
 
-        /**
-         * 6단계 고도별 배경 하늘 통합 렌더링
-         */
         function drawSkyBackground() {
             const now = performance.now();
             ctx.save();
@@ -3442,17 +3972,15 @@
             ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, width, height);
 
-            // 1) 0~49m 지상 풍경
             if (skyState.groundAlpha > 0.01) {
                 drawGroundScenery(skyState.groundAlpha, now);
             }
 
-            // 2) 100~199m 노을 태양 광원
             if (skyState.sunsetGlow > 0.01) {
                 const sg = skyState.sunsetGlow;
                 const sunX = width * 0.72;
                 const sunY = height * 0.74;
-                const glowR = Math.max(width, height) * 0.45;
+                const glowR = Math.max(30, Math.max(width, height) * 0.45);
 
                 const sunGrad = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, glowR);
                 sunGrad.addColorStop(0, `rgba(255, 236, 179, ${(0.45 * sg).toFixed(3)})`);
@@ -3461,18 +3989,18 @@
                 ctx.fillStyle = sunGrad;
                 ctx.fillRect(0, 0, width, height);
 
-                ctx.fillStyle = `rgba(255, 243, 176, ${(0.48 * sg).toFixed(3)})`;
-                ctx.beginPath();
-                ctx.arc(sunX, sunY, Math.min(width, height) * 0.078, 0, Math.PI * 2);
-                ctx.fill();
+                if (sg > 0.25) {
+                    ctx.fillStyle = `rgba(255, 243, 176, ${(0.48 * sg).toFixed(3)})`;
+                    ctx.beginPath();
+                    ctx.arc(sunX, sunY, Math.max(10, Math.min(width, height) * 0.078), 0, Math.PI * 2);
+                    ctx.fill();
+                }
             }
 
-            // 3) 400~999m 심우주 성운/은하/행성
             if (skyState.spaceAlpha > 0.01) {
                 drawDeepSpaceScene(skyState.spaceAlpha, now);
             }
 
-            // 4) 반짝이는 별빛 (밤하늘은 소수의 별만, 심우주는 전체 별 표시)
             if (skyState.starAlpha > 0.01 && skyState.starDensity > 0.01) {
                 stars.forEach(s => {
                     const densityVis = Math.max(0, Math.min(1, (skyState.starDensity - s.rank) * 6));
@@ -3493,7 +4021,7 @@
                     ctx.globalAlpha = alpha;
                     ctx.fillStyle = s.tint;
                     ctx.beginPath();
-                    ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
+                    ctx.arc(sx, sy, Math.max(0.5, s.size), 0, Math.PI * 2);
                     ctx.fill();
 
                     if (s.size > 1.95 && skyState.spaceAlpha > 0.35) {
@@ -3510,12 +4038,10 @@
                 ctx.globalAlpha = 1.0;
             }
 
-            // 5) 1000m+ 형이상학적 기하 공간
             if (skyState.geoAlpha > 0.01) {
                 drawGeometricRealm(skyState.geoAlpha, now);
             }
 
-            // 6) 200~399m 밤하늘 초승달
             if (skyState.moonAlpha > 0.01) {
                 const ma = skyState.moonAlpha;
                 const moonX = width * 0.78;
@@ -3548,9 +4074,6 @@
             ctx.restore();
         }
 
-        /**
-         * 패럴랙스 구름 렌더링 (지상에서는 적은 구름, 밤하늘·우주·기하 공간에서는 소멸)
-         */
         function drawClouds() {
             if (skyState.cloudAlpha <= 0.01) return;
 
@@ -3570,7 +4093,7 @@
 
                 let groundHeightMask = 1;
                 if (skyState.groundAlpha > 0.01 && screenY > height * 0.44) {
-                    const fade = Math.max(0, 1 - (screenY - height * 0.44) / (height * 0.16));
+                    const fade = Math.max(0, 1 - (screenY - height * 0.44) / Math.max(10, height * 0.16));
                     groundHeightMask = 1 - skyState.groundAlpha * (1 - fade);
                 }
 
@@ -3579,130 +4102,258 @@
 
                 ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${finalAlpha.toFixed(3)})`;
                 ctx.beginPath();
-                ctx.arc(c.x, drawY, 28 * c.size, 0, Math.PI * 2);
-                ctx.arc(c.x + 20 * c.size, drawY - 11 * c.size, 34 * c.size, 0, Math.PI * 2);
-                ctx.arc(c.x + 48 * c.size, drawY, 28 * c.size, 0, Math.PI * 2);
+                ctx.arc(c.x, drawY, Math.max(2, 28 * c.size), 0, Math.PI * 2);
+                ctx.arc(c.x + 20 * c.size, drawY - 11 * c.size, Math.max(2, 34 * c.size), 0, Math.PI * 2);
+                ctx.arc(c.x + 48 * c.size, drawY, Math.max(2, 28 * c.size), 0, Math.PI * 2);
                 ctx.fill();
             });
         }
 
         /**
-         * 하단 시작 발판(START AREA) 전용 성소 석조 & 에메랄드 잔디 런치패드 렌더링
+         * 초원 성소 테라스(Floating Meadow Sanctuary) START AREA 렌더링
          */
         function drawStartPlatform(p) {
+            const now = performance.now();
+            const r = 18;
+            const safeW = Math.max(120, p.w);
+            const safeH = Math.max(30, p.h);
+
             ctx.save();
 
-            // 1. 입체 하단 그림자
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.30)';
+            // 1. 공중 성소 테라스 다층 플로팅 그림자
+            const shadowGrad = ctx.createRadialGradient(
+                p.x + safeW / 2, p.y + safeH + 6, Math.max(2, safeW * 0.08),
+                p.x + safeW / 2, p.y + safeH + 8, Math.max(20, safeW * 0.52)
+            );
+            shadowGrad.addColorStop(0, 'rgba(20, 52, 43, 0.26)');
+            shadowGrad.addColorStop(0.65, 'rgba(20, 52, 43, 0.12)');
+            shadowGrad.addColorStop(1, 'rgba(20, 52, 43, 0)');
+            ctx.fillStyle = shadowGrad;
             ctx.beginPath();
-            roundRect(ctx, p.x + 4, p.y + 7, p.w, p.h, 14);
+            ctx.ellipse(p.x + safeW / 2, p.y + safeH + 7, Math.max(10, safeW * 0.49), 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(30, 58, 47, 0.18)';
+            ctx.beginPath();
+            roundRectPath(ctx, p.x + 2, p.y + 6, safeW - 4, safeH, r);
             ctx.closePath();
             ctx.fill();
 
-            // 2. 조각된 석조 본체 (클리핑 내부 디테일)
+            // 2. 따뜻한 크림·아이보리 둥근 석조 아치 테라스 본체
             ctx.save();
             ctx.beginPath();
-            roundRect(ctx, p.x, p.y, p.w, p.h, 14);
+            roundRectPath(ctx, p.x, p.y, safeW, safeH, r);
             ctx.closePath();
             ctx.clip();
 
-            const stoneGrad = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
-            stoneGrad.addColorStop(0, '#f8fafc');
-            stoneGrad.addColorStop(0.35, '#e2e8f0');
-            stoneGrad.addColorStop(0.82, '#cbd5e1');
-            stoneGrad.addColorStop(1, '#94a3b8');
-            ctx.fillStyle = stoneGrad;
-            ctx.fillRect(p.x, p.y, p.w, p.h);
+            const ivoryGrad = ctx.createLinearGradient(0, p.y, 0, p.y + safeH);
+            ivoryGrad.addColorStop(0, '#fffdf7');
+            ivoryGrad.addColorStop(0.38, '#fdf6e7');
+            ivoryGrad.addColorStop(0.78, '#f3e6cf');
+            ivoryGrad.addColorStop(1, '#e2cfb0');
+            ctx.fillStyle = ivoryGrad;
+            ctx.fillRect(p.x, p.y, safeW, safeH);
 
-            // 하단 받침대 음영 띠
-            ctx.fillStyle = 'rgba(71, 85, 105, 0.25)';
-            ctx.fillRect(p.x, p.y + p.h - 8, p.w, 8);
+            ctx.fillStyle = 'rgba(166, 138, 100, 0.22)';
+            ctx.fillRect(p.x, p.y + safeH - 7, safeW, 7);
+            ctx.fillStyle = 'rgba(255, 252, 240, 0.55)';
+            ctx.fillRect(p.x + 12, p.y + safeH - 8.5, Math.max(10, safeW - 24), 1.5);
 
-            // 좌우 대칭 석조 이음새 홈 디테일
-            const seamOffsets = [0.18, 0.82];
-            seamOffsets.forEach(ratio => {
-                const sx = p.x + p.w * ratio;
-                ctx.strokeStyle = 'rgba(100, 116, 139, 0.28)';
-                ctx.lineWidth = 2;
+            // 좌·우 아치 부조 디테일
+            const archSpan = 34;
+            const archCount = Math.max(3, Math.floor((safeW - 36) / archSpan));
+            const totalArchW = archCount * archSpan;
+            const archStartX = p.x + (safeW - totalArchW) / 2;
+
+            for (let i = 0; i < archCount; i++) {
+                const ax = archStartX + i * archSpan + archSpan / 2;
+                const ay = p.y + safeH - 5;
+                if (Math.abs(ax - (p.x + safeW / 2)) < 105) continue;
+
+                ctx.strokeStyle = 'rgba(180, 153, 115, 0.32)';
+                ctx.lineWidth = 1.6;
                 ctx.beginPath();
-                ctx.moveTo(sx, p.y + 10);
-                ctx.lineTo(sx, p.y + p.h - 4);
+                ctx.arc(ax, ay - 7, 10, Math.PI, 0, false);
+                ctx.lineTo(ax + 10, ay);
+                ctx.moveTo(ax - 10, ay - 7);
+                ctx.lineTo(ax - 10, ay);
                 ctx.stroke();
 
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-                ctx.lineWidth = 1.2;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+                ctx.lineWidth = 1;
                 ctx.beginPath();
-                ctx.moveTo(sx + 2, p.y + 10);
-                ctx.lineTo(sx + 2, p.y + p.h - 4);
+                ctx.arc(ax, ay - 7, 8.5, Math.PI * 1.08, Math.PI * 1.92, false);
                 ctx.stroke();
-            });
+            }
 
-            // 3. 상단 에메랄드 잔디 & 빛나는 런치 트림
-            const turfH = 11;
-            const turfGrad = ctx.createLinearGradient(0, p.y, 0, p.y + turfH);
-            turfGrad.addColorStop(0, '#6ee7b7');
-            turfGrad.addColorStop(0.45, '#10b981');
-            turfGrad.addColorStop(1, '#059669');
-            ctx.fillStyle = turfGrad;
-            ctx.fillRect(p.x, p.y, p.w, turfH);
+            // 3. 물결치는 파스텔 에메랄드 잔디 매트
+            const turfBaseY = p.y + 11.5;
+            const waveStep = 18;
+            const waveCount = Math.ceil(safeW / waveStep);
 
-            // 상단 햇살 하이라이트 라인
-            ctx.fillStyle = 'rgba(236, 253, 245, 0.72)';
-            ctx.fillRect(p.x + 8, p.y + 1.5, p.w - 16, 2);
-
-            ctx.restore();
-
-            // 석조 외곽 테두리
-            ctx.strokeStyle = '#475569';
-            ctx.lineWidth = 2.5;
+            ctx.fillStyle = 'rgba(16, 85, 62, 0.14)';
             ctx.beginPath();
-            roundRect(ctx, p.x, p.y, p.w, p.h, 14);
-            ctx.closePath();
-            ctx.stroke();
-
-            // 4. 중앙 네이비 글래스 엠블럼 배지 & START AREA 타이포그래피
-            const isCompactPad = p.w < 340;
-            const badgeW = Math.min(isCompactPad ? 168 : 204, p.w - 28);
-            const badgeH = isCompactPad ? 20 : 23;
-            const badgeX = p.x + (p.w - badgeW) / 2;
-            const badgeY = p.y + turfH + (p.h - turfH - badgeH) / 2 - 0.5;
-
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
-            ctx.beginPath();
-            roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 999);
+            ctx.moveTo(p.x - 2, p.y - 2);
+            ctx.lineTo(p.x + safeW + 2, p.y - 2);
+            ctx.lineTo(p.x + safeW + 2, turfBaseY + 4);
+            for (let i = waveCount; i >= 0; i--) {
+                const wx = p.x + i * waveStep;
+                const prevWx = p.x + (i - 0.5) * waveStep;
+                const dip = (i % 2 === 0) ? 4.2 : 2.2;
+                ctx.quadraticCurveTo(prevWx, turfBaseY + 5.5 + dip, wx - waveStep, turfBaseY + 2.5);
+            }
             ctx.closePath();
             ctx.fill();
 
-            ctx.strokeStyle = 'rgba(125, 211, 252, 0.52)';
-            ctx.lineWidth = 1.4;
+            const turfGrad = ctx.createLinearGradient(0, p.y, 0, turfBaseY + 6);
+            turfGrad.addColorStop(0, '#a7f3d0');
+            turfGrad.addColorStop(0.38, '#5eead4');
+            turfGrad.addColorStop(0.75, '#34d399');
+            turfGrad.addColorStop(1, '#10b981');
+
+            ctx.fillStyle = turfGrad;
+            ctx.beginPath();
+            ctx.moveTo(p.x - 2, p.y - 2);
+            ctx.lineTo(p.x + safeW + 2, p.y - 2);
+            ctx.lineTo(p.x + safeW + 2, turfBaseY + 1.5);
+            for (let i = waveCount; i >= 0; i--) {
+                const rightX = p.x + i * waveStep;
+                const midX = rightX - waveStep * 0.5;
+                const leftX = rightX - waveStep;
+                const amp = (i % 2 === 0) ? 4.8 : 2.6;
+                ctx.quadraticCurveTo(midX, turfBaseY + amp, leftX, turfBaseY + 0.6);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            const sunTrimGrad = ctx.createLinearGradient(p.x, 0, p.x + safeW, 0);
+            sunTrimGrad.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+            sunTrimGrad.addColorStop(0.5, 'rgba(254, 252, 232, 0.85)');
+            sunTrimGrad.addColorStop(1, 'rgba(255, 255, 255, 0.35)');
+            ctx.fillStyle = sunTrimGrad;
+            ctx.fillRect(p.x + 10, p.y + 1.5, Math.max(10, safeW - 20), 2.4);
+
+            ctx.restore();
+
+            ctx.strokeStyle = '#c5ad8b';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            roundRectPath(ctx, p.x, p.y, safeW, safeH, r);
+            ctx.closePath();
             ctx.stroke();
 
-            // 좌우 다이아몬드 포인트 장식
-            const midY = badgeY + badgeH / 2;
-            const gemOffset = Math.min(isCompactPad ? 64 : 78, badgeW * 0.40);
-            [p.x + p.w / 2 - gemOffset, p.x + p.w / 2 + gemOffset].forEach(gx => {
-                ctx.fillStyle = '#fde047';
+            // 4. 살랑이는 풀잎, 네잎클로버 & 파스텔 들꽃
+            const breeze = Math.sin(now * 0.0022) * 1.6;
+            [0.07, 0.16, 0.26, 0.74, 0.84, 0.93].forEach((ratio, idx) => {
+                const tx = p.x + safeW * ratio;
+                if (tx < p.x + 16 || tx > p.x + safeW - 16) return;
+                const ty = p.y + 1.5;
+                const localSway = breeze * (idx % 2 === 0 ? 1 : 0.75);
+
+                ctx.fillStyle = idx % 2 === 0 ? '#34d399' : '#6ee7b7';
                 ctx.beginPath();
-                ctx.moveTo(gx, midY - 3.3);
-                ctx.lineTo(gx + 3.3, midY);
-                ctx.lineTo(gx, midY + 3.3);
-                ctx.lineTo(gx - 3.3, midY);
+                ctx.moveTo(tx - 3, ty);
+                ctx.quadraticCurveTo(tx - 5 + localSway, ty - 6.5, tx - 1.5 + localSway, ty - 7.5);
+                ctx.quadraticCurveTo(tx - 0.5, ty - 3.5, tx + 0.5, ty);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#10b981';
+                ctx.beginPath();
+                ctx.moveTo(tx - 0.5, ty);
+                ctx.quadraticCurveTo(tx + 2 + localSway, ty - 5.5, tx + 4.5 + localSway, ty - 6);
+                ctx.quadraticCurveTo(tx + 2.5, ty - 2, tx + 2, ty);
                 ctx.closePath();
                 ctx.fill();
             });
 
-            ctx.font = `${isCompactPad ? '700 11px' : '700 12.5px'} 'Outfit', 'Plus Jakarta Sans', sans-serif`;
-            ctx.fillStyle = '#f8fafc';
+            const flowerSpecs = [
+                { ratio: 0.115, petal: '#fff1f2', center: '#fbbf24' },
+                { ratio: 0.215, petal: '#fef9c3', center: '#fb923c' },
+                { ratio: 0.785, petal: '#e0f2fe', center: '#facc15' },
+                { ratio: 0.885, petal: '#fce7f3', center: '#f59e0b' }
+            ];
+            flowerSpecs.forEach((fl, idx) => {
+                const fx = p.x + safeW * fl.ratio + breeze * 0.35;
+                if (fx < p.x + 18 || fx > p.x + safeW - 18) return;
+                const fy = p.y + (idx % 2 === 0 ? 3.2 : 5.2);
+
+                ctx.fillStyle = fl.petal;
+                for (let k = 0; k < 5; k++) {
+                    const ang = (k * Math.PI * 2) / 5 + idx * 0.4;
+                    ctx.beginPath();
+                    ctx.arc(fx + Math.cos(ang) * 2.5, fy + Math.sin(ang) * 2.5, 1.9, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = fl.center;
+                ctx.beginPath();
+                ctx.arc(fx, fy, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            if (safeW >= 260) {
+                [0.31, 0.69].forEach((ratio, idx) => {
+                    const cx = p.x + safeW * ratio;
+                    const cy = p.y + 5.8;
+                    ctx.fillStyle = idx === 0 ? '#059669' : '#10b981';
+                    for (let k = 0; k < 4; k++) {
+                        const ang = (k * Math.PI) / 2 + Math.PI / 4;
+                        ctx.beginPath();
+                        ctx.arc(cx + Math.cos(ang) * 2.0, cy + Math.sin(ang) * 2.0, 1.65, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.fillStyle = '#a7f3d0';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 0.8, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            // 5. 중앙 다크 포레스트 글래스 캡슐 배지
+            const isCompactPad = safeW < 340;
+            const badgeW = Math.max(96, Math.min(isCompactPad ? 158 : 188, safeW - 36));
+            const badgeH = isCompactPad ? 19 : 21.5;
+            const badgeX = p.x + (safeW - badgeW) / 2;
+            const badgeY = p.y + 11 + (safeH - 11 - badgeH) / 2;
+            const midY = badgeY + badgeH / 2;
+
+            const badgeGrad = ctx.createLinearGradient(badgeX, badgeY, badgeX, badgeY + badgeH);
+            badgeGrad.addColorStop(0, 'rgba(22, 78, 68, 0.74)');
+            badgeGrad.addColorStop(1, 'rgba(15, 52, 48, 0.82)');
+            ctx.fillStyle = badgeGrad;
+            ctx.beginPath();
+            roundRectPath(ctx, badgeX, badgeY, badgeW, badgeH, 999);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(209, 250, 229, 0.68)';
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+
+            const sparklePulse = 0.82 + 0.18 * Math.sin(now * 0.0035);
+            const iconOffset = Math.min(isCompactPad ? 61 : 73, badgeW * 0.40);
+            [p.x + safeW / 2 - iconOffset, p.x + safeW / 2 + iconOffset].forEach(sx => {
+                const sr = Math.max(1.5, (isCompactPad ? 3.2 : 3.7) * sparklePulse);
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.moveTo(sx, midY - sr);
+                ctx.quadraticCurveTo(sx, midY, sx + sr, midY);
+                ctx.quadraticCurveTo(sx, midY, sx, midY + sr);
+                ctx.quadraticCurveTo(sx, midY, sx - sr, midY);
+                ctx.quadraticCurveTo(sx, midY, sx, midY - sr);
+                ctx.closePath();
+                ctx.fill();
+            });
+
+            ctx.font = `${isCompactPad ? '700 10.5px' : '700 11.5px'} 'Outfit', 'Plus Jakarta Sans', sans-serif`;
+            ctx.fillStyle = '#f0fdf4';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(isCompactPad ? 'S T A R T  A R E A' : 'S T A R T   A R E A', p.x + p.w / 2, midY + 0.5);
+            ctx.fillText(isCompactPad ? 'S T A R T  A R E A' : 'S T A R T   A R E A', p.x + safeW / 2, midY + 0.5);
 
             ctx.restore();
         }
 
-        /**
-         * 발판 및 꼭짓점 좌표 텍스트 렌더링
-         */
         function drawPlatforms() {
             platforms.forEach(p => {
                 if (p.broken) return;
@@ -3713,31 +4364,22 @@
                     return;
                 }
 
-                // 그림자
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
                 ctx.beginPath();
-                roundRect(ctx, p.x + 3, p.y + 5, p.w, p.h, 11);
+                roundRectPath(ctx, p.x + 3, p.y + 5, p.w, p.h, 11);
                 ctx.closePath();
                 ctx.fill();
 
-                // 발판 본체 배경
-                if (p.visited) {
-                    ctx.fillStyle = '#fef08a';
-                } else {
-                    ctx.fillStyle = p.color || '#ffffff';
-                }
-
+                ctx.fillStyle = p.visited ? '#fef08a' : (p.color || '#ffffff');
                 ctx.beginPath();
-                roundRect(ctx, p.x, p.y, p.w, p.h, 11);
+                roundRectPath(ctx, p.x, p.y, p.w, p.h, 11);
                 ctx.closePath();
                 ctx.fill();
 
-                // 발판 테두리
                 ctx.strokeStyle = p.visited ? '#eab308' : '#94a3b8';
                 ctx.lineWidth = 2.8;
                 ctx.stroke();
 
-                // 발판 꼭짓점 좌표 텍스트
                 if (p.text) {
                     ctx.save();
                     ctx.textAlign = 'center';
@@ -3752,245 +4394,339 @@
         }
 
         /**
-         * 말랑한 젤리 슬라임 외곽선 경로 헬퍼
+         * 통통하고 사랑스러운 모찌 젤리 슬라임 렌더링
          */
         function traceSlimeContour(c) {
             c.beginPath();
             c.moveTo(0, 0);
-            c.bezierCurveTo(-13, 0.6, -22.5, -0.5, -24.2, -7.5);
-            c.bezierCurveTo(-26.8, -18, -21.5, -42.5, 0, -43);
-            c.bezierCurveTo(21.5, -42.5, 26.8, -18, 24.2, -7.5);
-            c.bezierCurveTo(22.5, -0.5, 13, 0.6, 0, 0);
+            c.bezierCurveTo(-15.5, 0.5, -25.8, -1.6, -25.6, -11.5);
+            c.bezierCurveTo(-25.4, -24.5, -18.2, -41.5, 0, -41.8);
+            c.bezierCurveTo(18.2, -41.5, 25.4, -24.5, 25.6, -11.5);
+            c.bezierCurveTo(25.8, -1.6, 15.5, 0.5, 0, 0);
             c.closePath();
         }
 
-        /**
-         * 반투명 3D 젤리 질감 슬라임 캐릭터 렌더링
-         * (방울 꼭지 흔들림, 내부 기포, 서브서피스 하이라이트, 주기적 눈 깜빡임, 차징 오라 포함)
-         */
         function drawSlimeBody(cx, cy) {
             const now = performance.now();
-            const sway = Math.max(-5.5, Math.min(5.5, -player.vx * 0.85)) + Math.sin(now * 0.0045) * 1.4;
-            const blinkCycle = now % 3800;
-            const isBlinking = !player.isStunned && !isCharging && blinkCycle > 3650;
+            const sway = Math.max(-5.8, Math.min(5.8, -player.vx * 0.85)) + Math.sin(now * 0.0042) * 1.3;
+            const blinkCycle = now % 3900;
+            const isBlinking = !player.isStunned && !isCharging && player.happyTimer <= 0 && blinkCycle > 3740;
 
-            let coreCol, midCol, rimCol, bellyCol, strokeCol;
+            let breathX = 1.0;
+            let breathY = 1.0;
+            if (player.isGrounded && !isCharging && !player.isStunned && Math.abs(player.vx) < 0.8) {
+                const breathWave = Math.sin(now * 0.0044);
+                breathX = 1.0 + breathWave * 0.028;
+                breathY = 1.0 - breathWave * 0.026;
+            }
+
+            let topLightCol, coreGlowCol, midCol, rimCol, strokeCol, rimLightCol;
+            let sproutLightCol, sproutDarkCol;
 
             if (player.isStunned) {
-                coreCol = '#ffe4e6';
+                topLightCol = '#ffe4e6';
+                coreGlowCol = 'rgba(254, 205, 211, 0.82)';
                 midCol = '#fb7185';
                 rimCol = '#e11d48';
-                bellyCol = 'rgba(255, 228, 230, 0.52)';
-                strokeCol = '#9f1239';
+                strokeCol = 'rgba(136, 19, 55, 0.88)';
+                rimLightCol = 'rgba(255, 228, 230, 0.65)';
+                sproutLightCol = '#fda4af';
+                sproutDarkCol = '#e11d48';
             } else if (isCharging) {
+                // 맑은 파스텔 민트 기본색(#d1fae5 / #34d399 / #10b981)에서 황금빛 노랑~코랄 레드로 자연스럽게 보간
                 const ratio = Math.min(1, chargePower / CONFIG.MAX_CHARGE);
-                const rCore = Math.round(lerpNum(185, 255, ratio));
-                const gCore = Math.round(lerpNum(248, 235, ratio));
-                const bCore = Math.round(lerpNum(220, 155, ratio));
+                const rTop = Math.round(lerpNum(209, 255, ratio));
+                const gTop = Math.round(lerpNum(250, 240, ratio));
+                const bTop = Math.round(lerpNum(229, 165, ratio));
 
-                const rMid = Math.round(lerpNum(16, 251, ratio));
-                const gMid = Math.round(lerpNum(185, 113, ratio));
-                const bMid = Math.round(lerpNum(129, 85, ratio));
+                const rMid = Math.round(lerpNum(52, 251, ratio));
+                const gMid = Math.round(lerpNum(211, 113, ratio));
+                const bMid = Math.round(lerpNum(153, 92, ratio));
 
-                const rRim = Math.round(lerpNum(5, 225, ratio));
-                const gRim = Math.round(lerpNum(150, 29, ratio));
-                const bRim = Math.round(lerpNum(105, 72, ratio));
+                const rRim = Math.round(lerpNum(16, 225, ratio));
+                const gRim = Math.round(lerpNum(185, 29, ratio));
+                const bRim = Math.round(lerpNum(129, 72, ratio));
 
-                coreCol = `rgb(${rCore}, ${gCore}, ${bCore})`;
+                topLightCol = `rgb(${rTop}, ${gTop}, ${bTop})`;
+                coreGlowCol = `rgba(254, 249, 195, ${(0.62 + ratio * 0.28).toFixed(2)})`;
                 midCol = `rgb(${rMid}, ${gMid}, ${bMid})`;
                 rimCol = `rgb(${rRim}, ${gRim}, ${bRim})`;
-                bellyCol = `rgba(254, 249, 195, ${(0.45 + ratio * 0.25).toFixed(2)})`;
-                strokeCol = ratio > 0.55 ? '#9f1239' : '#065f46';
+                strokeCol = ratio > 0.55 ? 'rgba(136, 19, 55, 0.88)' : 'rgba(6, 95, 70, 0.84)';
+                rimLightCol = 'rgba(254, 249, 195, 0.76)';
+                sproutLightCol = '#fde047';
+                sproutDarkCol = '#10b981';
             } else {
-                coreCol = '#bbf7d0';
-                midCol = '#10b981';
-                rimCol = '#0d9488';
-                bellyCol = 'rgba(167, 243, 208, 0.50)';
-                strokeCol = '#065f46';
+                // 맑고 투명한 파스텔 민트·아쿠아 모찌 젤리 컬러 팔레트
+                topLightCol = '#d1fae5';
+                coreGlowCol = 'rgba(167, 243, 208, 0.78)';
+                midCol = '#34d399';
+                rimCol = '#10b981';
+                strokeCol = 'rgba(6, 95, 70, 0.84)';
+                rimLightCol = 'rgba(209, 250, 229, 0.74)';
+                sproutLightCol = '#bef264';
+                sproutDarkCol = '#10b981';
             }
 
             ctx.save();
             ctx.translate(cx, cy);
 
-            // 차징 중 바닥 에너지 파동 링
             if (isCharging) {
                 const ratio = Math.min(1, chargePower / CONFIG.MAX_CHARGE);
                 ctx.save();
-                ctx.strokeStyle = `rgba(253, 224, 71, ${(0.35 + ratio * 0.45).toFixed(2)})`;
+                ctx.strokeStyle = `rgba(253, 224, 71, ${(0.36 + ratio * 0.46).toFixed(2)})`;
                 ctx.lineWidth = 2 + ratio * 1.5;
                 ctx.beginPath();
-                ctx.ellipse(0, -1, 20 + ratio * 9, 4.5 + ratio * 2, 0, 0, Math.PI * 2);
+                ctx.ellipse(0, -1, Math.max(4, 21 + ratio * 9), Math.max(2, 4.6 + ratio * 2), 0, 0, Math.PI * 2);
                 ctx.stroke();
                 ctx.restore();
             }
 
-            // 바닥 접지 그림자
-            const unitScale = player.w / 48;
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.20)';
+            const unitScale = Math.max(0.5, player.w / 48);
+            const scaleX = Math.max(0.3, player.squash * breathX * unitScale);
+            const scaleY = Math.max(0.3, player.stretch * breathY * unitScale);
+
+            ctx.fillStyle = 'rgba(15, 38, 42, 0.19)';
             ctx.beginPath();
-            ctx.ellipse(0, 1.5, 19 * player.squash * unitScale, 4.2 * unitScale, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 1.6, Math.max(3, 20.5 * scaleX), Math.max(1.5, 4.4 * unitScale), 0, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.scale(player.squash * unitScale, player.stretch * unitScale);
+            ctx.scale(scaleX, scaleY);
 
-            // 1. 머리 위 말랑한 젤리 방울 꼭지(안테나)
-            const tipX = sway * 1.15;
-            const tipY = -50.5;
-            ctx.fillStyle = midCol;
+            // 1. 머리 위 흔들리는 반투명 두 잎 젤리 새싹
+            ctx.save();
+            ctx.translate(0, -41.0);
+            ctx.rotate(sway * 0.048);
+
             ctx.strokeStyle = strokeCol;
             ctx.lineWidth = 2.1;
+            ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(-4.5, -41.5);
-            ctx.quadraticCurveTo(-2 + sway * 0.4, -47, tipX, tipY);
-            ctx.quadraticCurveTo(2 + sway * 0.4, -47, 4.5, -41.5);
+            ctx.moveTo(0, 1);
+            ctx.quadraticCurveTo(sway * 0.25, -4, sway * 0.35, -7.2);
+            ctx.stroke();
+
+            const stemTipX = sway * 0.35;
+            const stemTipY = -7.2;
+
+            const leafGradL = ctx.createLinearGradient(stemTipX - 9, stemTipY - 6, stemTipX, stemTipY);
+            leafGradL.addColorStop(0, sproutLightCol);
+            leafGradL.addColorStop(1, sproutDarkCol);
+            ctx.fillStyle = leafGradL;
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(stemTipX, stemTipY);
+            ctx.bezierCurveTo(stemTipX - 3, stemTipY - 6.8, stemTipX - 10.5, stemTipY - 5.2, stemTipX - 9.8, stemTipY - 1.2);
+            ctx.bezierCurveTo(stemTipX - 9.0, stemTipY + 2.2, stemTipX - 2.5, stemTipY + 1.2, stemTipX, stemTipY);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
 
-            ctx.fillStyle = coreCol;
+            const leafGradR = ctx.createLinearGradient(stemTipX + 8, stemTipY - 5, stemTipX, stemTipY);
+            leafGradR.addColorStop(0, sproutLightCol);
+            leafGradR.addColorStop(1, sproutDarkCol);
+            ctx.fillStyle = leafGradR;
             ctx.beginPath();
-            ctx.arc(tipX, tipY, 3.6, 0, Math.PI * 2);
+            ctx.moveTo(stemTipX, stemTipY);
+            ctx.bezierCurveTo(stemTipX + 2.5, stemTipY - 5.8, stemTipX + 8.8, stemTipY - 4.8, stemTipX + 8.2, stemTipY - 1.0);
+            ctx.bezierCurveTo(stemTipX + 7.6, stemTipY + 1.8, stemTipX + 2.2, stemTipY + 1.0, stemTipX, stemTipY);
+            ctx.closePath();
             ctx.fill();
             ctx.stroke();
 
-            // 2. 반투명 젤리 몸통 내부 그라데이션 & 기포 & 광택 (클리핑)
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+            ctx.beginPath();
+            ctx.arc(stemTipX - 5.6, stemTipY - 2.6, 1.1, 0, Math.PI * 2);
+            ctx.arc(stemTipX + 4.6, stemTipY - 2.2, 0.85, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 2. 모찌 젤리 몸통 그라데이션 & 발광 코어 & 유리알 하이라이트
             ctx.save();
             traceSlimeContour(ctx);
             ctx.clip();
 
             const bodyGrad = ctx.createRadialGradient(
-                -5 + player.faceDir * 2, -28, 3,
-                0, -18, 30
+                -6 + player.faceDir * 2.2, -31, 2.5,
+                0, -18, 33
             );
-            bodyGrad.addColorStop(0, coreCol);
-            bodyGrad.addColorStop(0.55, midCol);
+            bodyGrad.addColorStop(0, topLightCol);
+            bodyGrad.addColorStop(0.48, midCol);
             bodyGrad.addColorStop(1, rimCol);
             ctx.fillStyle = bodyGrad;
-            ctx.fillRect(-30, -48, 60, 52);
+            ctx.fillRect(-32, -48, 64, 54);
 
-            // 하단 서브서피스 반사광 (투명한 젤리 느낌)
-            ctx.fillStyle = bellyCol;
+            const coreGrad = ctx.createRadialGradient(0, -11, 1, 0, -11, 19);
+            coreGrad.addColorStop(0, coreGlowCol);
+            coreGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = coreGrad;
             ctx.beginPath();
-            ctx.ellipse(0, -4.5, 18.5, 6.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, -10, 19, 13, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // 내부 미세 젤리 기포
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
-            ctx.beginPath();
-            ctx.arc(-14.5, -13, 2.2, 0, Math.PI * 2);
-            ctx.arc(15, -11.5, 1.6, 0, Math.PI * 2);
-            ctx.arc(12.5, -30, 1.9, 0, Math.PI * 2);
-            ctx.fill();
-
-            // 상단 유리알 하이라이트
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
-            ctx.beginPath();
-            ctx.ellipse(-9.5, -32.5, 6.2, 3.2, -0.52, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
-            ctx.beginPath();
-            ctx.arc(-14.5, -25.5, 1.7, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.restore();
-
-            // 3. 젤리 외곽선
-            ctx.strokeStyle = strokeCol;
-            ctx.lineWidth = 2.3;
+            ctx.strokeStyle = rimLightCol;
+            ctx.lineWidth = 3.2;
             traceSlimeContour(ctx);
             ctx.stroke();
 
-            // 4. 생동감 있는 표정 렌더링
-            const eyeOffsetX = player.faceDir * 3.8;
-            const eyeOffsetY = Math.max(-1.8, Math.min(1.8, player.vy * 0.1));
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+            ctx.beginPath();
+            ctx.arc(-16.5, -10.5, 2.0, 0, Math.PI * 2);
+            ctx.arc(16.8, -9.5, 1.5, 0, Math.PI * 2);
+            ctx.arc(14.5, -28.5, 1.7, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+            ctx.lineWidth = 3.6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(-3.5, -23.5, 13.8, Math.PI * 1.14, Math.PI * 1.44);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+            ctx.beginPath();
+            ctx.arc(-16.2, -23.2, 1.7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 3. 외곽선
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 2.0;
+            traceSlimeContour(ctx);
+            ctx.stroke();
+
+            // 4. 표정
+            const eyeOffsetX = player.faceDir * 3.5;
+            const eyeOffsetY = Math.max(-1.6, Math.min(1.6, player.vy * 0.09));
 
             if (player.isStunned) {
-                // 기절 상태 표정 (> < 눈 + 물결 입 + 땀방울)
+                ctx.fillStyle = 'rgba(251, 113, 133, 0.42)';
+                ctx.beginPath();
+                ctx.ellipse(-13.5 + eyeOffsetX, -14.0, 4.4, 2.5, 0, 0, Math.PI * 2);
+                ctx.ellipse(13.5 + eyeOffsetX, -14.0, 4.4, 2.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
                 ctx.strokeStyle = '#1e293b';
-                ctx.lineWidth = 2.4;
+                ctx.lineWidth = 2.3;
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
 
                 ctx.beginPath();
-                ctx.moveTo(-11.5 + eyeOffsetX, -24.5);
-                ctx.lineTo(-6 + eyeOffsetX, -20.5);
-                ctx.lineTo(-11.5 + eyeOffsetX, -16.5);
+                ctx.moveTo(-11.8 + eyeOffsetX, -23.2);
+                ctx.lineTo(-6.2 + eyeOffsetX, -19.5);
+                ctx.lineTo(-11.8 + eyeOffsetX, -15.8);
                 ctx.stroke();
 
                 ctx.beginPath();
-                ctx.moveTo(11.5 + eyeOffsetX, -24.5);
-                ctx.lineTo(6 + eyeOffsetX, -20.5);
-                ctx.lineTo(11.5 + eyeOffsetX, -16.5);
+                ctx.moveTo(11.8 + eyeOffsetX, -23.2);
+                ctx.lineTo(6.2 + eyeOffsetX, -19.5);
+                ctx.lineTo(11.8 + eyeOffsetX, -15.8);
                 ctx.stroke();
 
-                ctx.lineWidth = 1.9;
+                ctx.fillStyle = '#7dd3fc';
                 ctx.beginPath();
-                ctx.moveTo(-3.5 + eyeOffsetX, -12.5);
-                ctx.quadraticCurveTo(-1.5 + eyeOffsetX, -14.5, 0 + eyeOffsetX, -12.5);
-                ctx.quadraticCurveTo(1.5 + eyeOffsetX, -10.5, 3.5 + eyeOffsetX, -12.5);
-                ctx.stroke();
-
-                // 귀여운 당황 땀방울
-                ctx.fillStyle = '#bae6fd';
-                ctx.beginPath();
-                ctx.moveTo(16, -31);
-                ctx.quadraticCurveTo(19, -26, 16, -24.5);
-                ctx.quadraticCurveTo(13, -26, 16, -31);
+                ctx.ellipse(-12.6 + eyeOffsetX, -15.2, 2.0, 1.5, -0.3, 0, Math.PI * 2);
+                ctx.ellipse(12.6 + eyeOffsetX, -15.2, 2.0, 1.5, 0.3, 0, Math.PI * 2);
                 ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(-13.0 + eyeOffsetX, -15.6, 0.65, 0, Math.PI * 2);
+                ctx.arc(12.2 + eyeOffsetX, -15.6, 0.65, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1.85;
+                ctx.beginPath();
+                ctx.moveTo(-3.6 + eyeOffsetX, -12.2);
+                ctx.quadraticCurveTo(-1.8 + eyeOffsetX, -14.2, 0 + eyeOffsetX, -12.2);
+                ctx.quadraticCurveTo(1.8 + eyeOffsetX, -10.2, 3.6 + eyeOffsetX, -12.2);
+                ctx.stroke();
             } else {
-                // 발그레한 볼터치
-                ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
-                ctx.beginPath();
-                ctx.ellipse(-13 + eyeOffsetX, -15.2 + eyeOffsetY, 3.8, 2.2, 0, 0, Math.PI * 2);
-                ctx.ellipse(13 + eyeOffsetX, -15.2 + eyeOffsetY, 3.8, 2.2, 0, 0, Math.PI * 2);
-                ctx.fill();
+                [-13.6, 13.6].forEach(bx => {
+                    const cxBlush = bx + eyeOffsetX;
+                    const cyBlush = -14.2 + eyeOffsetY;
+                    const blushGrad = ctx.createRadialGradient(cxBlush, cyBlush, 0.5, cxBlush, cyBlush, 5.2);
+                    blushGrad.addColorStop(0, 'rgba(251, 113, 133, 0.58)');
+                    blushGrad.addColorStop(1, 'rgba(251, 113, 133, 0)');
+                    ctx.fillStyle = blushGrad;
+                    ctx.beginPath();
+                    ctx.ellipse(cxBlush, cyBlush, 5.2, 3.3, 0, 0, Math.PI * 2);
+                    ctx.fill();
 
-                if (isBlinking) {
-                    // 눈 깜빡임 곡선
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+                    ctx.beginPath();
+                    ctx.arc(cxBlush + (bx < 0 ? -1.1 : 1.1), cyBlush - 0.5, 0.85, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                if (player.happyTimer > 0 && !isCharging) {
                     ctx.strokeStyle = '#0f172a';
-                    ctx.lineWidth = 2.2;
+                    ctx.lineWidth = 2.35;
                     ctx.lineCap = 'round';
-                    [-7.5, 7.5].forEach(bx => {
+                    [-8.2, 8.2].forEach(bx => {
                         ctx.beginPath();
-                        ctx.arc(bx + eyeOffsetX, -19.5 + eyeOffsetY, 3.4, Math.PI * 1.1, Math.PI * 1.9);
+                        ctx.arc(bx + eyeOffsetX, -17.8 + eyeOffsetY, 3.6, Math.PI * 1.12, Math.PI * 1.88);
+                        ctx.stroke();
+                    });
+                } else if (isBlinking) {
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 2.15;
+                    ctx.lineCap = 'round';
+                    [-8.2, 8.2].forEach(bx => {
+                        ctx.beginPath();
+                        ctx.arc(bx + eyeOffsetX, -19.2 + eyeOffsetY, 3.4, Math.PI * 0.12, Math.PI * 0.88);
                         ctx.stroke();
                     });
                 } else {
-                    // 초롱초롱한 딥 네이비 눈동자와 듀얼 별빛 하이라이트
-                    [-7.5, 7.5].forEach(bx => {
+                    [-8.2, 8.2].forEach(bx => {
                         const ex = bx + eyeOffsetX;
-                        const ey = -20.5 + eyeOffsetY;
+                        const ey = -19.5 + eyeOffsetY;
 
-                        ctx.fillStyle = '#0f172a';
+                        ctx.save();
                         ctx.beginPath();
-                        ctx.ellipse(ex, ey, 3.3, 4.3, 0, 0, Math.PI * 2);
+                        ctx.ellipse(ex, ey, 3.55, 4.45, 0, 0, Math.PI * 2);
+                        ctx.fillStyle = '#0f172a';
                         ctx.fill();
+                        ctx.clip();
+
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.globalAlpha = 0.78;
+                        ctx.beginPath();
+                        ctx.ellipse(ex, ey + 2.8, 3.1, 2.1, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
 
                         ctx.fillStyle = '#ffffff';
                         ctx.beginPath();
-                        ctx.arc(ex - 1.0 + player.faceDir * 0.5, ey - 1.5, 1.45, 0, Math.PI * 2);
+                        ctx.arc(ex - 1.05 + player.faceDir * 0.45, ey - 1.55, 1.55, 0, Math.PI * 2);
                         ctx.fill();
 
-                        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
                         ctx.beginPath();
-                        ctx.arc(ex + 1.1, ey + 1.4, 0.75, 0, Math.PI * 2);
+                        ctx.arc(ex + 1.15, ey + 1.45, 0.8, 0, Math.PI * 2);
                         ctx.fill();
                     });
                 }
 
-                // 입 모양 (차징/급상승 중에는 귀여운 'o', 평소에는 미소 '‿')
                 if (isCharging || player.vy < -6.5) {
-                    ctx.fillStyle = '#be123c';
+                    ctx.fillStyle = '#fb7185';
+                    ctx.strokeStyle = '#881337';
+                    ctx.lineWidth = 1.3;
                     ctx.beginPath();
-                    ctx.ellipse(eyeOffsetX, -14.5 + eyeOffsetY, 2.0, 2.4, 0, 0, Math.PI * 2);
+                    ctx.ellipse(eyeOffsetX, -13.8 + eyeOffsetY, 2.0, 2.35, 0, 0, Math.PI * 2);
                     ctx.fill();
+                    ctx.stroke();
                 } else {
+                    const mx = eyeOffsetX;
+                    const my = -15.0 + eyeOffsetY;
                     ctx.strokeStyle = '#0f172a';
-                    ctx.lineWidth = 1.9;
+                    ctx.lineWidth = 1.85;
                     ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
                     ctx.beginPath();
-                    ctx.arc(eyeOffsetX, -16.2 + eyeOffsetY, 2.9, 0.15 * Math.PI, 0.85 * Math.PI);
+                    ctx.arc(mx - 1.9, my, 1.9, 0.08 * Math.PI, 0.95 * Math.PI);
+                    ctx.arc(mx + 1.9, my, 1.9, 0.05 * Math.PI, 0.92 * Math.PI);
                     ctx.stroke();
                 }
             }
@@ -4003,39 +4739,10 @@
             const cy = player.y + player.h;
             drawSlimeBody(cx, cy);
 
-            // 좌우 화면 연결 시 반대편에도 자연스럽게 이어지도록 렌더링
             if (player.x < 0) {
                 drawSlimeBody(cx + width, cy);
             } else if (player.x + player.w > width) {
                 drawSlimeBody(cx - width, cy);
-            }
-        }
-
-        /**
-         * 파티클 및 플로팅 팝업 업데이트 / 드로잉
-         */
-        function createParticles(x, y, count, color) {
-            for (let i = 0; i < count; i++) {
-                particles.push({
-                    x: x + (Math.random() - 0.5) * 26,
-                    y: y,
-                    vx: (Math.random() - 0.5) * 9,
-                    vy: (Math.random() - 1.1) * 8,
-                    life: 1.0,
-                    color: color,
-                    size: Math.random() * 5 + 2.5
-                });
-            }
-        }
-        function updateParticles(dt = 1) {
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const pt = particles[i];
-                pt.x += pt.vx * dt;
-                const nextVy = pt.vy + 0.22 * dt;
-                pt.y += (pt.vy + nextVy) * 0.5 * dt;
-                pt.vy = nextVy;
-                pt.life -= 0.03 * dt;
-                if (pt.life <= 0) particles.splice(i, 1);
             }
         }
 
@@ -4044,19 +4751,10 @@
                 ctx.globalAlpha = Math.max(0, pt.life);
                 ctx.fillStyle = pt.color;
                 ctx.beginPath();
-                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.arc(pt.x, pt.y, Math.max(0.5, pt.size), 0, Math.PI * 2);
                 ctx.fill();
             });
             ctx.globalAlpha = 1.0;
-        }
-
-        function updateFloatingTexts(dt = 1) {
-            for (let i = floatingTexts.length - 1; i >= 0; i--) {
-                const ft = floatingTexts[i];
-                ft.y += ft.vy * dt;
-                ft.life -= 0.022 * dt;
-                if (ft.life <= 0) floatingTexts.splice(i, 1);
-            }
         }
 
         function drawFloatingTexts() {
@@ -4075,38 +4773,30 @@
             });
         }
 
-        function roundRect(ctx, x, y, w, h, radius) {
-            const r = Math.min(radius, w / 2, h / 2);
-            ctx.moveTo(x + r, y);
-            ctx.lineTo(x + w - r, y);
-            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-            ctx.lineTo(x + w, y + h - r);
-            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-            ctx.lineTo(x + r, y + h);
-            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-            ctx.lineTo(x, y + r);
-            ctx.quadraticCurveTo(x, y, x + r, y);
-        }
-
-        /**
-         * 점프 차징 및 발사 로직
-         */
+        /* =====================================================================
+         * 7. 점프 컨트롤, 게임오버, 이벤트 리스너 및 즉시 부트스트랩
+         * ===================================================================== */
         function startJump() {
+            SoundEngine.unlock();
             if (isGameOver) return;
             if (player.isGrounded && !player.isStunned && !isCharging) {
                 isCharging = true;
                 chargePower = 0;
-                document.getElementById('charge-bar-container').style.display = 'block';
-                document.getElementById('charge-bar').style.width = '0%';
+                const wrapEl = document.getElementById('charge-bar-container');
+                const barEl = document.getElementById('charge-bar');
+                if (wrapEl) wrapEl.style.display = 'block';
+                if (barEl) barEl.style.width = '0%';
             }
         }
 
         function endJump() {
             if (isCharging) {
                 isCharging = false;
-                document.getElementById('charge-bar-container').style.display = 'none';
+                const wrapEl = document.getElementById('charge-bar-container');
+                if (wrapEl) wrapEl.style.display = 'none';
 
                 if (!isGameOver && player.isGrounded && !player.isStunned) {
+                    const chargeRatio = Math.min(1, chargePower / CONFIG.MAX_CHARGE);
                     const jumpForce = Math.max(
                         CONFIG.MAX_JUMP_FORCE,
                         CONFIG.MIN_JUMP_FORCE - chargePower * 0.8
@@ -4118,35 +4808,42 @@
 
                     player.squash = 0.64;
                     player.stretch = 1.42;
+                    SoundEngine.playJump(chargeRatio);
                     createParticles(player.x + player.w / 2, player.y + player.h, 7, '#ffffff');
-                    document.getElementById('tutorial-msg').style.display = 'none';
+
+                    const tutEl = document.getElementById('tutorial-msg');
+                    if (tutEl) tutEl.style.display = 'none';
                 }
                 chargePower = 0;
             }
         }
 
-        /**
-         * 게임 오버 처리
-         */
         function gameOver(reasonText) {
             if (isGameOver) return;
             isGameOver = true;
             isCharging = false;
-            document.getElementById('charge-bar-container').style.display = 'none';
+
+            const wrapEl = document.getElementById('charge-bar-container');
+            if (wrapEl) wrapEl.style.display = 'none';
 
             if (animationId) {
                 cancelAnimationFrame(animationId);
                 animationId = null;
             }
 
-            document.getElementById('gameover-reason').innerText = reasonText || '발판을 놓쳐 추락했습니다!';
-            document.getElementById('final-height').innerText = maxHeight;
-            document.getElementById('final-score').innerText = score;
-            document.getElementById('game-over-modal').classList.add('show');
+            const reasonEl = document.getElementById('gameover-reason');
+            const finalHeightEl = document.getElementById('final-height');
+            const finalScoreEl = document.getElementById('final-score');
+            const modalEl = document.getElementById('game-over-modal');
+
+            if (reasonEl) reasonEl.innerText = reasonText || '발판을 놓쳐 추락했습니다!';
+            if (finalHeightEl) finalHeightEl.innerText = maxHeight;
+            if (finalScoreEl) finalScoreEl.innerText = score;
+            if (modalEl) modalEl.classList.add('show');
         }
 
-        // --- 키보드 입력 처리 ([ArrowLeft]/[KeyA], [ArrowRight]/[KeyD], [KeyZ]/[Space]) ---
         window.addEventListener('keydown', e => {
+            SoundEngine.unlock();
             if (isGameOver) {
                 if (e.code === 'Enter' || e.code === 'Space') {
                     e.preventDefault();
@@ -4187,17 +4884,15 @@
         });
 
         document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                lastFrameTime = null;
-            }
+            if (document.hidden) lastFrameTime = null;
         });
 
-        // --- 모바일 멀티터치(방향키 슬라이드 전환 + 점프 동시 입력) 및 마우스 컨트롤 ---
         (function setupMobileControls() {
-            const controlsWrap = document.querySelector('.mobile-controls');
+            const controlsWrap = document.getElementById('mobile-controls');
             const btnLeft = document.getElementById('btn-left');
             const btnRight = document.getElementById('btn-right');
             const btnJump = document.getElementById('btn-jump');
+            if (!controlsWrap || !btnLeft || !btnRight || !btnJump) return;
 
             const isPointNearButton = (clientX, clientY, el, pad = 12) => {
                 const r = el.getBoundingClientRect();
@@ -4245,6 +4940,7 @@
 
             const handleTouchEvent = (e) => {
                 document.body.classList.add('touch-enabled');
+                SoundEngine.unlock();
                 if (e.cancelable) e.preventDefault();
                 evaluateTouches(e.touches);
             };
@@ -4258,11 +4954,11 @@
             controlsWrap.addEventListener('touchend', handleTouchEvent, { passive: false });
             controlsWrap.addEventListener('touchcancel', handleTouchEvent, { passive: false });
 
-            // 데스크톱 마우스 클릭 테스트 지원
             const bindMouse = (el, onDown, onUp) => {
                 let mouseActive = false;
                 el.addEventListener('mousedown', e => {
                     e.preventDefault();
+                    SoundEngine.unlock();
                     mouseActive = true;
                     el.classList.add('pressed');
                     onDown();
@@ -4273,7 +4969,7 @@
                     el.classList.remove('pressed');
                     onUp();
                 };
-                el.addEventListener('mouseup', release);
+                window.addEventListener('mouseup', release);
                 el.addEventListener('mouseleave', release);
             };
 
@@ -4282,14 +4978,48 @@
             bindMouse(btnJump, () => startJump(), () => endJump());
         })();
 
-        document.getElementById('btn-retry').addEventListener('click', () => {
-            initGame();
-        });
+        (function setupButtons() {
+            const btnRetry = document.getElementById('btn-retry');
+            if (btnRetry) {
+                btnRetry.addEventListener('click', (e) => {
+                    e.currentTarget.blur();
+                    SoundEngine.unlock();
+                    initGame();
+                });
+            }
 
-        window.onload = function () {
+            const btnBgm = document.getElementById('btn-bgm');
+            const iconOn = document.getElementById('bgm-icon-on');
+            const iconOff = document.getElementById('bgm-icon-off');
+            const labelEl = document.getElementById('bgm-label');
+
+            if (btnBgm && iconOn && iconOff && labelEl) {
+                btnBgm.addEventListener('keydown', (e) => {
+                    if (e.code === 'Space' || e.code === 'Enter') {
+                        e.preventDefault();
+                        btnBgm.blur();
+                    }
+                });
+
+                btnBgm.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOn = SoundEngine.toggleBgm();
+                    btnBgm.classList.toggle('off', !isOn);
+                    btnBgm.setAttribute('aria-pressed', String(isOn));
+                    iconOn.style.display = isOn ? 'block' : 'none';
+                    iconOff.style.display = isOn ? 'none' : 'block';
+                    labelEl.innerText = isOn ? 'BGM ON' : 'BGM OFF';
+                    btnBgm.blur();
+                });
+            }
+        })();
+
+        // 외부 폰트 대기 없이 DOM 준비 즉시 게임 시작
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initGame);
+        } else {
             initGame();
-        };
+        }
     </script>
-    <!-- End of Game -->
 </body>
 </html>
